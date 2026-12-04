@@ -3,6 +3,7 @@ import android.app.*;import android.os.*;import android.webkit.*;import android.
 public class Main extends Activity {
  WebView web; final String authority="mx.salidas.carrusel.nueva.cartas";
  static final String SHEET_XLSX_URL="https://docs.google.com/spreadsheets/d/1rqSbxJXl6Fbuw9mo6aFr_pJLFzw48cJdBvVoCJrHH-I/export?format=xlsx";
+ static final String BOSQUEJOS_XLSX_URL="https://docs.google.com/spreadsheets/d/1sf-QvVLlYwC2Fk7QMmIlLuFN-f2sSVnZyGmnfQ2c1AM/export?format=xlsx";
  void status(String s){runOnUiThread(()->web.evaluateJavascript("notice.textContent="+JSONObject.quote(s),null));}
  public void onCreate(Bundle b){super.onCreate(b);getWindow().setStatusBarColor(0xff080e19);getWindow().setNavigationBarColor(0xff080e19);
  web=new WebView(this);web.setBackgroundColor(0xff080e19);setContentView(web);
@@ -13,18 +14,24 @@ public class Main extends Activity {
  void choose(){Intent i=new Intent(Intent.ACTION_OPEN_DOCUMENT);i.addCategory(Intent.CATEGORY_OPENABLE);i.setType("*/*");i.putExtra(Intent.EXTRA_MIME_TYPES,new String[]{"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet","application/octet-stream"});i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION|Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);startActivityForResult(i,21);}
  protected void onActivityResult(int req,int result,Intent data){super.onActivityResult(req,result,data);if(req==21&&result==RESULT_OK&&data!=null&&data.getData()!=null){Uri u=data.getData();try{getContentResolver().takePersistableUriPermission(u,data.getFlags()&Intent.FLAG_GRANT_READ_URI_PERMISSION);}catch(Exception e){} getPreferences(0).edit().putString("book",u.toString()).apply();read(u.toString());}}
  void read(String uri){new Thread(()->{try(InputStream in=getContentResolver().openInputStream(Uri.parse(uri));ByteArrayOutputStream out=new ByteArrayOutputStream()){byte[] buf=new byte[8192];int n;while((n=in.read(buf))!=-1){out.write(buf,0,n);if(out.size()>20*1024*1024)throw new IOException("large");}String b64=Base64.encodeToString(out.toByteArray(),Base64.NO_WRAP);runOnUiThread(()->web.evaluateJavascript("fromAndroid("+JSONObject.quote(b64)+")",null));}catch(Exception e){status("No se pudo leer el Excel. Toque Elegir Excel y selecciónelo de nuevo desde Drive.");}}).start();}
- void fetchSheetOrBook(){new Thread(()->{try{
-  java.net.URL u=new java.net.URL(SHEET_XLSX_URL);
+ String downloadXlsx(String url){try{
+  java.net.URL u=new java.net.URL(url);
   java.net.HttpURLConnection c=(java.net.HttpURLConnection)u.openConnection();
   c.setConnectTimeout(10000);c.setReadTimeout(20000);c.setInstanceFollowRedirects(true);
   c.setRequestProperty("User-Agent","Mozilla/5.0 (Linux; Android 13; TECNO LJ8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36");
   int code=c.getResponseCode();
   if(code>=200&&code<300){ByteArrayOutputStream out=new ByteArrayOutputStream();byte[] buf=new byte[8192];int n;
    try(InputStream in=c.getInputStream()){while((n=in.read(buf))!=-1){out.write(buf,0,n);if(out.size()>20*1024*1024)throw new IOException("large");}}
-   c.disconnect();String b64=Base64.encodeToString(out.toByteArray(),Base64.NO_WRAP);
-   runOnUiThread(()->web.evaluateJavascript("fromAndroid("+JSONObject.quote(b64)+")",null));return;}
+   c.disconnect();return Base64.encodeToString(out.toByteArray(),Base64.NO_WRAP);}
   c.disconnect();
  }catch(Exception e){}
+  return null;}
+ void fetchSheetOrBook(){new Thread(()->{
+  String b64=downloadXlsx(SHEET_XLSX_URL);
+  if(b64!=null){runOnUiThread(()->web.evaluateJavascript("fromAndroid("+JSONObject.quote(b64)+")",null));
+   String b2=downloadXlsx(BOSQUEJOS_XLSX_URL);
+   if(b2!=null)runOnUiThread(()->web.evaluateJavascript("fromBosquejos("+JSONObject.quote(b2)+")",null));
+   return;}
   String uri=getPreferences(0).getString("book","");
   if(!uri.isEmpty()){status("No se pudo descargar la hoja; se leyó el Excel guardado.");read(uri);}
   else status("No se pudo descargar la hoja. Revise su conexión o toque Elegir Excel.");}).start();}
