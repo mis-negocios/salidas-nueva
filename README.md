@@ -9,9 +9,10 @@ conexión, vuelve a leer el Excel elegido antes, si hay uno.
 
 - Deslizar a los lados: navegar entre las tarjetas del orador.
 - Tocar la tarjeta central: ampliar o reducir.
-- Jalar hacia arriba: preguntar en qué formato compartir el mazo completo del
-  orador — PDF (un solo archivo, una tarjeta por página) o JPEG (una imagen
-  por tarjeta).
+- Jalar hacia arriba: preguntar en qué formato enviar la tarjeta que se ve —
+  JPG, PNG o PDF (en PDF la liga de ubicación sale como texto completo para
+  copiarla o abrirla); también se puede enviar todo el mazo del orador en
+  PDF (una tarjeta por página) o en JPEG (una imagen por tarjeta).
 - Botón Compartir: envía el mazo completo en un solo PDF.
 - Botón Actualizar: vuelve a descargar la hoja.
 
@@ -26,7 +27,7 @@ export ECJ_JAR=/ruta/a/ecj-3.38.0.jar
 ```
 
 El script compila el código, arma el APK, lo alinea y lo firma, y deja el
-archivo `Salidas_Nueva_3_6.apk` en esta carpeta.
+archivo `Salidas_Nueva_3_7.apk` en esta carpeta.
 
 ## Firma
 

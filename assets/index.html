@@ -104,7 +104,7 @@ function collect(sheets){
  if(!y||m<1||m>12||d<1||d>new Date(y,m,0).getDate()||!val(2)||!val(1)||!(/:|[ap]\.?m|^0\.\d|^sabado \d/i.test(val(1))))continue;
  const titleValue=/t[ií]tulo/i.test(String(rows[r+6]?.[0]))?val(6):val(5);
  let hour=val(1);if(/^0\.\d+$/.test(hour)){const min=Math.round(Number(hour)*1440);hour=Math.floor(min/60)+':'+String(min%60).padStart(2,'0')}
- const id=v=>v.match(/^(?:(?:bosquejo|no\.)\s*)*(\d+)(?:\.0)?$/i)?.[1]||'';const num=id(val(4))||id(val(3));
+ const id=v=>v.match(/^(?:(?:bosquejo|no\.?)\s*)*(\d+)(?:\.0)?$/i)?.[1]||'';const num=id(val(4))||id(val(3));
  result.push({map:mapFor(val(3),val(2)),speaker,day:d,month:m,year:y,hour:hour.replace(/^(\d+:\d\d):00$/,'$1'),place:val(2),number:num,title:/https?:|contacto:|^(julio|enero|febrero|marzo|abril|mayo|junio|agosto|septiembre|octubre|noviembre|diciembre)$/i.test(titleValue)?'':titleValue})
  }});
  return result.sort((a,b)=>a.year-b.year||a.month-b.month||a.day-b.day)
@@ -139,8 +139,9 @@ function sendChoice(){
  const match=names.find(n=>n.startsWith(selected.name.trim()))||selected.name.trim();
  const deck=selected.cards.filter(c=>c.speaker===match);
  if(!deck.length)return;
- if(window.Android){Android.shareDeckChoice(JSON.stringify(deck));return}
- signal('Para enviar el mazo, use la aplicación en el teléfono.');
+ const card=records[index]||deck[0];
+ if(window.Android){Android.shareCardChoice(JSON.stringify(card),JSON.stringify(deck));return}
+ signal('Para enviar la tarjeta, use la aplicación en el teléfono.');
 }
 let start=null, frame=0, position=0;
 function stopMotion(){cancelAnimationFrame(frame);frame=0}

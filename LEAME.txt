@@ -1,10 +1,10 @@
-SALIDAS NUEVA 3.6 — RESPALDO PRIVADO
+SALIDAS NUEVA 3.7 — RESPALDO PRIVADO
 
 INSTALAR
 Si ya tiene Salidas Nueva 3.5, instale este APK encima eligiendo Actualizar. No necesita desinstalar; conserva el Excel elegido.
-1. Instale Salidas_Nueva_3_6.apk. Aparece como Salidas Nueva y convive con Salidas Carrusel.
+1. Instale Salidas_Nueva_3_7.apk. Aparece como Salidas Nueva y convive con Salidas Carrusel.
 2. Al abrirla, la aplicación descarga sola la hoja «Salidas» de Google Sheets (lectura con la liga) y muestra las tarjetas actualizadas. No necesita elegir ningún archivo.
-2b. Al jalar hacia arriba se pregunta en qué formato compartir el mazo de ese orador: PDF (un solo archivo, una tarjeta por página, como antes) o JPEG (el mazo completo, una imagen por tarjeta, para mandárselo al orador por WhatsApp). Al tocar Compartir carrusel se manda la liga de la página con su carrusel (no el PDF).
+2b. Al jalar hacia arriba se pregunta en qué formato enviar la tarjeta que se ve: JPG, PNG o PDF (en PDF la liga de ubicación sale escrita completa para copiarla o abrirla). Ahí mismo también se puede mandar todo el mazo de ese orador: PDF (un solo archivo, una tarjeta por página, como antes) o JPEG (el mazo completo, una imagen por tarjeta, para mandárselo al orador por WhatsApp). Al tocar Compartir carrusel se manda la liga de la página con su carrusel (no el PDF).
 3. El botón Actualizar vuelve a descargar la hoja. Si no hay conexión, vuelve a leer el Excel elegido antes, si hay uno.
 4. Elegir Excel queda como respaldo sin internet: seleccione salidas.xlsx desde el proveedor Google Drive en el selector de Android. Una copia descargada no recibe cambios posteriores del original.
 5. Seleccione Edgar López o Alejandro Martínez para ver sus fotografías.
