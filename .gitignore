@@ -1,0 +1,7 @@
+firma/
+*.apk
+*.apk.idsig
+base.apk
+aligned.apk
+classes/
+dex/
