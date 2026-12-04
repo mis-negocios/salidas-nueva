@@ -1,12 +1,13 @@
-SALIDAS NUEVA 3.9 — RESPALDO PRIVADO
+SALIDAS NUEVA 3.10 — RESPALDO PRIVADO
 
 INSTALAR
 Si ya tiene Salidas Nueva 3.5, instale este APK encima eligiendo Actualizar. No necesita desinstalar; conserva el Excel elegido.
-1. Instale Salidas_Nueva_3_9.apk. Aparece como Salidas Nueva y convive con Salidas Carrusel.
+1. Instale Salidas_Nueva_3_10.apk. Aparece como Salidas Nueva y convive con Salidas Carrusel.
 2. Al abrirla, la aplicación descarga sola la hoja «Salidas» de Google Sheets (lectura con la liga) y muestra las tarjetas actualizadas. No necesita elegir ningún archivo.
 2b. Al jalar hacia arriba se pregunta en qué formato enviar la tarjeta que se ve: JPG, PNG o PDF (en PDF la liga de ubicación sale escrita completa para copiarla o abrirla). Ahí mismo también se puede mandar todo el mazo de ese orador: PDF (un solo archivo, una tarjeta por página, como antes) o JPEG (el mazo completo, una imagen por tarjeta, para mandárselo al orador por WhatsApp). Al tocar Compartir carrusel se manda la liga de la página con su carrusel (no el PDF).
 3. El botón Actualizar vuelve a descargar la hoja. Si no hay conexión, vuelve a leer el Excel elegido antes, si hay uno.
 3b. Botón «Pegar lista»: pega la lista de salidas que llegó por WhatsApp; la app entiende cada salida, pide la hora y la congregación si faltan, y la escribe en la hoja Salidas a través del Cerebro. Si el texto dice que alguien no puede, ofrece borrar su tarjeta (requiere Cerebro 1.7; con la 1.5 explica cómo borrarla a mano en la hoja).
+3c. Apartado «Salidas eliminadas»: cuando una tarjeta desaparece de la hoja (porque el orador dijo que no puede en el carrusel, o porque se borró a mano), aparece aquí con un botón «Avisar al encargado» que comparte el mensaje ya escrito para que lo reagende, y un botón «Descartar» para quitar el aviso.
 4. Elegir Excel queda como respaldo sin internet: seleccione salidas.xlsx desde el proveedor Google Drive en el selector de Android. Una copia descargada no recibe cambios posteriores del original.
 5. Seleccione Edgar López o Alejandro Martínez para ver sus fotografías.
 6. Deslice a los lados para navegar; toque la tarjeta central para ampliar o reducir.
