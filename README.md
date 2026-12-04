@@ -27,7 +27,7 @@ export ECJ_JAR=/ruta/a/ecj-3.38.0.jar
 ```
 
 El script compila el código, arma el APK, lo alinea y lo firma, y deja el
-archivo `Salidas_Nueva_3_7.apk` en esta carpeta.
+archivo `Salidas_Nueva_3_9.apk` en esta carpeta.
 
 ## Firma
 

@@ -36,6 +36,16 @@ html.ampliada .details h2{font-size:clamp(24px,7vw,38px)}
 #vista-carrusel footer a{color:#eac895}
 #titulo-orador{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style>
+<style>
+/* --- Botones de confirmación del orador --- */
+.resp{margin-top:16px;border-top:1px solid #425162;padding-top:14px}
+.resp-msg{font:600 14px/1.4 system-ui;color:#e8d9ac;margin:0 0 10px}
+.resp-msg:empty{display:none}
+.resp button{display:block;width:100%;margin-top:8px;padding:12px;border-radius:12px;font:650 15px system-ui;cursor:pointer}
+.resp-si{background:#214f45;color:#fff;border:1px solid #7fae7f}
+.resp-no{background:transparent;color:#f0c9c9;border:1px solid #8a6d6d}
+.resp button:disabled{opacity:.45}
+</style>
 </head>
 <body>
 <div id="syncBanner" role="status"></div>
@@ -77,7 +87,7 @@ function cardContent(a,photos){
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const weekday=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'][new Date(a.year,a.month-1,a.day).getDay()];
  const portrait=photos[a.speaker]?'<img alt="" src="'+photos[a.speaker]+'">':esc(a.speaker.split(' ').map(w=>w[0]).slice(0,2).join(''));
- return '<div class="crest"><div class="stamp">'+weekday+'<b>'+esc(a.day)+'</b>'+months[a.month-1].slice(0,3).toUpperCase()+'</div><div class="medal">'+portrait+'</div><div class="speaker">'+esc(a.speaker)+'</div><small>ORADOR</small></div><div class="details"><div class="tags"><span>DISCURSO PÚBLICO</span><span>Núm. '+esc(a.number||'—')+'</span></div><h2>'+esc(a.title||'Tema por confirmar')+'</h2><div class="row"><small>HORARIO</small>'+esc(a.hour)+'</div><div class="row"><small>CONGREGACIÓN</small>'+esc(a.place)+'</div><a class="mapbtn" target="_blank" rel="noopener noreferrer" href="'+esc(a.map.url)+'">'+(a.map.exact?'Ver ubicación en Google Maps':'Buscar congregación en Maps')+' ↗</a></div>';
+ return '<div class="crest"><div class="stamp">'+weekday+'<b>'+esc(a.day)+'</b>'+months[a.month-1].slice(0,3).toUpperCase()+'</div><div class="medal">'+portrait+'</div><div class="speaker">'+esc(a.speaker)+'</div><small>ORADOR</small></div><div class="details"><div class="tags"><span>DISCURSO PÚBLICO</span><span>Núm. '+esc(a.number||'—')+'</span></div><h2>'+esc(a.title||'Tema por confirmar')+'</h2><div class="row"><small>HORARIO</small>'+esc(a.hour)+'</div><div class="row"><small>CONGREGACIÓN</small>'+esc(a.place)+'</div><a class="mapbtn" target="_blank" rel="noopener noreferrer" href="'+esc(a.map.url)+'">'+(a.map.exact?'Ver ubicación en Google Maps':'Buscar congregación en Maps')+' ↗</a><div class="resp"><p class="resp-msg" role="status">'+(a.confirmed?'✓ Confirmado':'')+'</p><button type="button" class="resp-si" data-accion="confirmar">Sí puedo asistir</button><button type="button" class="resp-no" data-accion="cancelar">No puedo asistir</button></div></div>';
 }
 
 const rail=document.getElementById('rail');
@@ -89,6 +99,7 @@ function renderRail(){
  for(const delta of (records.length>1?[-1,1,0]:[0])){
  const page=document.createElement('article');page.className='still pos'+(delta+1);
  page.dataset.slot=delta;page.innerHTML=cardContent(records[wrap(index+delta)],portraits);
+ page.querySelectorAll('.resp button').forEach(b=>{b.onclick=()=>responder(b,records[wrap(index+delta)]);b.disabled=delta!==0||cerebroOK!==true});
  if(delta){page.setAttribute('aria-hidden','true');page.querySelectorAll('a').forEach(a=>a.tabIndex=-1)}
  rail.append(page);
  }
@@ -193,7 +204,7 @@ function settle(step){
  frame=requestAnimationFrame(tick);
 }
 rail.onpointerdown=e=>{
- if(!e.isPrimary||e.target.closest('.pos1 a'))return;
+ if(!e.isPrimary||e.target.closest('.pos1 a')||e.target.closest('button'))return;
  stopMotion();start={x:e.clientX,y:e.clientY,t:performance.now(),slot:e.target.closest('.still')?.dataset.slot,base:position};
  rail.setPointerCapture(e.pointerId);
 };
@@ -278,6 +289,62 @@ function mostrarLista(data){
     lista.append(fila);
   }
 }
+
+// --- Respuesta del orador: "Sí puedo asistir" / "No puedo asistir" ---
+// El toque llega al mismo Cerebro que usa "Pegar lista" (action=
+// confirmar o action=cancelar). La página es pública, así que
+// cualquiera con la liga puede tocar los botones (por ahora se deja
+// así). IMPORTANTE: los botones solo se activan si el Cerebro es
+// v1.7 o mayor. Con la v1.5 viva, la acción se ignoraría y el texto
+// se interpretaría como una salida nueva (la v1.5 no tiene guarda
+// de duplicados y la escribiría en otro bloque), así que sin la
+// versión 1.7 los botones quedan desactivados con un aviso.
+var CEREBRO_URL='https://script.google.com/macros/s/AKfycbwdhRKZtcQePzd3_4ONzhNjHFF7Wq_MpmN4AH95ux3ke3V3H-al_vCA66dxZo4EUU__1A/exec';
+var cerebroOK=null; // null = sin verificar, true = v1.7+, false = v1.5 o sin conexión
+function actualizarBotonesResp(){
+  // Solo la tarjeta centrada (.pos1) responde; las laterales
+  // quedan desactivadas aunque la versión ya esté verificada.
+  document.querySelectorAll('.pos1 .resp button').forEach(b=>{b.disabled=cerebroOK!==true});
+  if(cerebroOK===false){
+    document.querySelectorAll('.pos1 .resp-msg').forEach(m=>{
+      if(!m.textContent)m.textContent='La confirmación por botón aún no está activada. Por favor avísale a Raymundo por WhatsApp.';
+    });
+  }
+}
+async function verificarCerebro(){
+  try{
+    const res=await fetch(CEREBRO_URL,{cache:'no-store'});
+    const o=await res.json();
+    const p=String(o.version||'0').split('.').map(x=>parseInt(x,10)||0);
+    cerebroOK=p[0]>1||(p[0]===1&&p[1]>=7);
+  }catch(e){cerebroOK=false}
+  actualizarBotonesResp();
+}
+async function responder(btn,card){
+  if(cerebroOK!==true||!card)return;
+  const accion=btn.dataset.accion;
+  const caja=btn.closest('.resp');if(!caja)return;
+  const msg=caja.querySelector('.resp-msg');
+  const botones=caja.querySelectorAll('button');
+  botones.forEach(b=>b.disabled=true);
+  if(msg)msg.textContent='Enviando…';
+  const texto='Orador: '+card.speaker+'\nFecha: '+card.day+' de '+months[card.month-1]+' de '+card.year+'\nDiscurso: '+(card.number||'')+'\nCongregación: '+(card.place||'');
+  const url=CEREBRO_URL+'?action='+encodeURIComponent(accion)+'&text='+encodeURIComponent(texto)+'&destination='+encodeURIComponent('salidas')+'&source='+encodeURIComponent('web');
+  try{
+    const res=await fetch(url,{cache:'no-store'});
+    const o=await res.json();
+    if(o&&o.ok){
+      if(msg)msg.textContent=accion==='confirmar'?'¡Gracias! Tu respuesta quedó registrada: sí puedes asistir.':'La salida quedó cancelada. Gracias por avisar.';
+    }else{
+      if(msg)msg.textContent='No se pudo registrar. Por favor avísale a Raymundo por WhatsApp.';
+      botones.forEach(b=>b.disabled=false);
+    }
+  }catch(e){
+    if(msg)msg.textContent='Sin conexión. Por favor avísale a Raymundo por WhatsApp.';
+    botones.forEach(b=>b.disabled=false);
+  }
+}
+verificarCerebro();
 </script>
 </body>
 </html>

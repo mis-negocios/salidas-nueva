@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-04T15:01:28.127181Z",
+ "generated_at": "2026-12-04T16:21:01.775391Z",
  "source": "Hoja Salidas 1rqSbxJXl6Fbuw9mo6aFr_pJLFzw48cJdBvVoCJrHH-I (solo lectura)",
  "tabs": [
   {
@@ -19,7 +19,8 @@
      "hour": "sabado 6",
      "place": "Portales",
      "number": "174",
-     "title": "¿Quién será digno de entrar en el nuevo mundo de Dios?"
+     "title": "¿Quién será digno de entrar en el nuevo mundo de Dios?",
+     "confirmed": false
     },
     {
      "map": {
@@ -33,7 +34,8 @@
      "hour": "7 pm",
      "place": "Cong. Las llanuras",
      "number": "30",
-     "title": "Cómo mejorar la comunicación en la familia"
+     "title": "Cómo mejorar la comunicación en la familia",
+     "confirmed": false
     },
     {
      "map": {
@@ -47,7 +49,8 @@
      "hour": "9:00",
      "place": "C.Bugambilias",
      "number": "174",
-     "title": "¿Quién será digno de entrar en el nuevo mundo de Dios?"
+     "title": "¿Quién será digno de entrar en el nuevo mundo de Dios?",
+     "confirmed": false
     },
     {
      "map": {
@@ -61,7 +64,8 @@
      "hour": "9:00",
      "place": "C. Rinconada Coac.",
      "number": "103",
-     "title": "Cómo ser verdaderamente felices"
+     "title": "Cómo ser verdaderamente felices",
+     "confirmed": false
     },
     {
      "map": {
@@ -75,7 +79,8 @@
      "hour": "12:00",
      "place": "Cong. Izcalli",
      "number": "30",
-     "title": "Cómo mejorar la comunicación en la familia"
+     "title": "Cómo mejorar la comunicación en la familia",
+     "confirmed": false
     },
     {
      "map": {
@@ -89,7 +94,8 @@
      "hour": "4:30 p.m",
      "place": "Cong. unidad Morelos",
      "number": "50",
-     "title": "Cómo tomar buenas decisiones"
+     "title": "Cómo tomar buenas decisiones",
+     "confirmed": false
     },
     {
      "map": {
@@ -103,7 +109,8 @@
      "hour": "9:00",
      "place": "Bugambilias Coacalco",
      "number": "90",
-     "title": "Esfuércese por conseguir la vida que realmente es vida"
+     "title": "Esfuércese por conseguir la vida que realmente es vida",
+     "confirmed": false
     },
     {
      "map": {
@@ -117,7 +124,8 @@
      "hour": "6:00",
      "place": "IMMEX",
      "number": "26",
-     "title": "Le importamos a Dios?"
+     "title": "Le importamos a Dios?",
+     "confirmed": false
     },
     {
      "map": {
@@ -131,7 +139,8 @@
      "hour": "6:00",
      "place": "C. IMMEX",
      "number": "58",
-     "title": "¿Quiénes son los verdaderos discípulos de Cristo?"
+     "title": "¿Quiénes son los verdaderos discípulos de Cristo?",
+     "confirmed": false
     },
     {
      "map": {
@@ -145,7 +154,23 @@
      "hour": "18:00",
      "place": "Cong. bugambilias Ecatepec",
      "number": "143",
-     "title": "Confiemos en el Dios de todo consuelo"
+     "title": "Confiemos en el Dios de todo consuelo",
+     "confirmed": false
+    },
+    {
+     "map": {
+      "url": "https://www.google.com/maps/search/?api=1&query=Sal%C3%B3n%20del%20Reino%20Ejidos%20Ecatepec%20Estado%20de%20M%C3%A9xico",
+      "exact": false
+     },
+     "speaker": "Ezequiel Quiroz",
+     "day": 13,
+     "month": 2,
+     "year": 2027,
+     "hour": "Sábado, 6:00 p. m.",
+     "place": "Ejidos Ecatepec",
+     "number": "174",
+     "title": "¿Quién será digno de entrar en el nuevo mundo de Dios?",
+     "confirmed": false
     },
     {
      "map": {
@@ -159,7 +184,8 @@
      "hour": "Sábado, 7:00 p. m.",
      "place": "Magnolias San Pablo",
      "number": "174",
-     "title": "¿Quién será digno de entrar en el nuevo mundo de Dios?"
+     "title": "¿Quién será digno de entrar en el nuevo mundo de Dios?",
+     "confirmed": false
     }
    ]
   },
@@ -180,7 +206,8 @@
      "hour": "sabado 7 pm",
      "place": "El faro",
      "number": "107",
-     "title": "Eduquemos nuestra conciencia y nos irá bien"
+     "title": "Eduquemos nuestra conciencia y nos irá bien",
+     "confirmed": false
     },
     {
      "map": {
@@ -194,7 +221,8 @@
      "hour": "sabado 6",
      "place": "Portales",
      "number": "",
-     "title": ""
+     "title": "",
+     "confirmed": false
     },
     {
      "map": {
@@ -208,7 +236,8 @@
      "hour": "7 pm",
      "place": "Cong. Las llanuras",
      "number": "76",
-     "title": "¿Pueden los principios bíblicos ayudarnos a afrontar los problemas de nuestro tiempo?"
+     "title": "¿Pueden los principios bíblicos ayudarnos a afrontar los problemas de nuestro tiempo?",
+     "confirmed": false
     },
     {
      "map": {
@@ -222,7 +251,8 @@
      "hour": "9:00",
      "place": "C. Rinconada Coac.",
      "number": "46",
-     "title": "Mantengamos nuestra confianza fuerte hasta el fin"
+     "title": "Mantengamos nuestra confianza fuerte hasta el fin",
+     "confirmed": false
     },
     {
      "map": {
@@ -236,7 +266,8 @@
      "hour": "16:30",
      "place": "Cong. Unidad Morelos",
      "number": "107",
-     "title": "Eduquemos nuestra conciencia y nos irá bien"
+     "title": "Eduquemos nuestra conciencia y nos irá bien",
+     "confirmed": false
     },
     {
      "map": {
@@ -250,7 +281,8 @@
      "hour": "9:00",
      "place": "C bugambilias",
      "number": "159",
-     "title": "Cómo encontrar seguridad en un mundo peligroso"
+     "title": "Cómo encontrar seguridad en un mundo peligroso",
+     "confirmed": false
     },
     {
      "map": {
@@ -264,7 +296,8 @@
      "hour": "6:00",
      "place": "C. IMMEX",
      "number": "58",
-     "title": "¿Quiénes son los verdaderos discípulos de Cristo?"
+     "title": "¿Quiénes son los verdaderos discípulos de Cristo?",
+     "confirmed": false
     },
     {
      "map": {
@@ -278,7 +311,8 @@
      "hour": "18:00",
      "place": "C bugambilias Ecatepec",
      "number": "107",
-     "title": "Eduquemos nuestra conciencia, y nos irá bien"
+     "title": "Eduquemos nuestra conciencia, y nos irá bien",
+     "confirmed": false
     },
     {
      "map": {
@@ -292,7 +326,23 @@
      "hour": "7:00 p. m.",
      "place": "Magnolias San Pablo",
      "number": "107",
-     "title": "Eduquemos nuestra conciencia, y nos irá bien"
+     "title": "Eduquemos nuestra conciencia, y nos irá bien",
+     "confirmed": false
+    },
+    {
+     "map": {
+      "url": "https://www.google.com/maps/search/?api=1&query=Sal%C3%B3n%20del%20Reino%20Ejidos%20Ecatepec%20Estado%20de%20M%C3%A9xico",
+      "exact": false
+     },
+     "speaker": "Lucio Antonio Cenobio",
+     "day": 27,
+     "month": 2,
+     "year": 2027,
+     "hour": "Sábado, 6:00 p. m.",
+     "place": "Ejidos Ecatepec",
+     "number": "23",
+     "title": "La vida tiene propósito",
+     "confirmed": false
     }
    ]
   },
@@ -313,7 +363,8 @@
      "hour": "sabado 6",
      "place": "Portales",
      "number": "169",
-     "title": "¿Por qué debemos guiarnos por la Biblia?"
+     "title": "¿Por qué debemos guiarnos por la Biblia?",
+     "confirmed": false
     },
     {
      "map": {
@@ -327,7 +378,8 @@
      "hour": "7 pm",
      "place": "Cong. Las llanuras",
      "number": "32",
-     "title": "Cómo enfrentarse a las inquietudes de la vida"
+     "title": "Cómo enfrentarse a las inquietudes de la vida",
+     "confirmed": false
     },
     {
      "map": {
@@ -341,7 +393,8 @@
      "hour": "9:00",
      "place": "Cong. Bugambilias",
      "number": "167",
-     "title": "Actuemos con sabiduría en este mundo insensato"
+     "title": "Actuemos con sabiduría en este mundo insensato",
+     "confirmed": false
     },
     {
      "map": {
@@ -355,7 +408,8 @@
      "hour": "16:30",
      "place": "Cong. Unidad Morelos",
      "number": "50",
-     "title": "cómo tomar buenas decisiones"
+     "title": "cómo tomar buenas decisiones",
+     "confirmed": false
     },
     {
      "map": {
@@ -369,21 +423,8 @@
      "hour": "18:00",
      "place": "Cong. bugambilias Ecatepec",
      "number": "169",
-     "title": "¿Por qué debemos guiarnos por la Biblia?"
-    },
-    {
-     "map": {
-      "url": "https://www.google.com/maps/search/?api=1&query=Sal%C3%B3n%20del%20Reino%20Ejidos%20Ecatepec%20Estado%20de%20M%C3%A9xico",
-      "exact": false
-     },
-     "speaker": "Daniel Morales",
-     "day": 6,
-     "month": 2,
-     "year": 2027,
-     "hour": "Sábado, 6:00 p. m.",
-     "place": "Ejidos Ecatepec",
-     "number": "167",
-     "title": "Actuemos con sabiduría en este mundo insensato"
+     "title": "¿Por qué debemos guiarnos por la Biblia?",
+     "confirmed": false
     },
     {
      "map": {
@@ -397,7 +438,8 @@
      "hour": "Sábado, 7:00 p. m.",
      "place": "Magnolias San Pablo",
      "number": "91",
-     "title": "La presencia y la gobernación del Mesías"
+     "title": "La presencia y la gobernación del Mesías",
+     "confirmed": false
     }
    ]
   },
@@ -418,7 +460,8 @@
      "hour": "Sábado, 18:00",
      "place": "Immex",
      "number": "10",
-     "title": "Seamos honrados en todo"
+     "title": "Seamos honrados en todo",
+     "confirmed": false
     },
     {
      "map": {
@@ -432,7 +475,8 @@
      "hour": "6:00 p m.",
      "place": "Granjas san Pablo",
      "number": "10",
-     "title": "Seamos honrados en todo"
+     "title": "Seamos honrados en todo",
+     "confirmed": false
     }
    ]
   },
@@ -453,7 +497,8 @@
      "hour": "6:00 p m.",
      "place": "Granjas san Pablo",
      "number": "79",
-     "title": "¿A quién prefiere como amigo?"
+     "title": "¿A quién prefiere como amigo?",
+     "confirmed": false
     },
     {
      "map": {
@@ -467,7 +512,8 @@
      "hour": "6:00 p m.",
      "place": "Granjas san Pablo",
      "number": "79",
-     "title": "¿A quién prefiere como amigo?"
+     "title": "¿A quién prefiere como amigo?",
+     "confirmed": false
     }
    ]
   }
