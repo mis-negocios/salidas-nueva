@@ -1,10 +1,10 @@
-SALIDAS NUEVA 3.5 — RESPALDO PRIVADO
+SALIDAS NUEVA 3.6 — RESPALDO PRIVADO
 
 INSTALAR
-Si ya tiene Salidas Nueva 3.4, instale este APK encima eligiendo Actualizar. No necesita desinstalar; conserva el Excel elegido.
-1. Instale Salidas_Nueva_3_5.apk. Aparece como Salidas Nueva y convive con Salidas Carrusel.
+Si ya tiene Salidas Nueva 3.5, instale este APK encima eligiendo Actualizar. No necesita desinstalar; conserva el Excel elegido.
+1. Instale Salidas_Nueva_3_6.apk. Aparece como Salidas Nueva y convive con Salidas Carrusel.
 2. Al abrirla, la aplicación descarga sola la hoja «Salidas» de Google Sheets (lectura con la liga) y muestra las tarjetas actualizadas. No necesita elegir ningún archivo.
-2b. Al jalar hacia arriba se pregunta en qué formato compartir el mazo de ese orador: PDF (un solo archivo, una tarjeta por página, como antes) o JPEG (el mazo completo, una imagen por tarjeta, para mandárselo al orador por WhatsApp). Al tocar Compartir se envía el mazo en un solo PDF, como antes, sin preguntar.
+2b. Al jalar hacia arriba se pregunta en qué formato compartir el mazo de ese orador: PDF (un solo archivo, una tarjeta por página, como antes) o JPEG (el mazo completo, una imagen por tarjeta, para mandárselo al orador por WhatsApp). Al tocar Compartir carrusel se manda la liga de la página con su carrusel (no el PDF).
 3. El botón Actualizar vuelve a descargar la hoja. Si no hay conexión, vuelve a leer el Excel elegido antes, si hay uno.
 4. Elegir Excel queda como respaldo sin internet: seleccione salidas.xlsx desde el proveedor Google Drive en el selector de Android. Una copia descargada no recibe cambios posteriores del original.
 5. Seleccione Edgar López o Alejandro Martínez para ver sus fotografías.
@@ -23,4 +23,4 @@ Usar siempre esta clave, mantener el paquete e incrementar versionCode. No regen
 build.sh recompila con Android SDK plataforma 35, build-tools 35.0.0, Java y ECJ; requiere ANDROID_SDK_ROOT y ECJ_JAR.
 
 VALIDACIÓN
-APK compilado y firma v2/v3 verificada; JavaScript validado y filtrado por orador comprobado. Pendiente prueba real en el teléfono de instalación, permisos de Drive y envío por WhatsApp (PDF y JPEG).
+APK compilado y firma v2/v3 verificada; JavaScript validado y filtrado por orador comprobado. Pendiente prueba real en el teléfono de instalación, permisos de Drive y envío por WhatsApp (liga, PDF y JPEG).

@@ -12,5 +12,5 @@ mapfile -t classfiles < <(find classes -name '*.class')
 "$bt/aapt" package -f -M AndroidManifest.xml -I "$jar" -S res -A assets -F base.apk
 (cd dex && zip -q ../base.apk classes.dex)
 "$bt/zipalign" -f -p 4 base.apk aligned.apk
-"$bt/apksigner" sign --ks firma/salidas.p12 --ks-pass file:firma/password.txt --out Salidas_Nueva_3_5.apk aligned.apk
-"$bt/apksigner" verify --verbose Salidas_Nueva_3_5.apk
+"$bt/apksigner" sign --ks firma/salidas.p12 --ks-pass file:firma/password.txt --out Salidas_Nueva_3_6.apk aligned.apk
+"$bt/apksigner" verify --verbose Salidas_Nueva_3_6.apk

@@ -121,13 +121,18 @@ function mapFor(location,place){
 function load(sheets){const selected=person.value;const next=sheets.map(s=>({name:s.name,cards:collect([s]),url:''}));if(!next.some(t=>names.some(n=>n.startsWith(t.name.trim()))))throw Error('Excel incorrecto');const serialize=list=>JSON.stringify(list.map(t=>[t.name,t.cards.map(c=>[c.speaker,c.year,c.month,c.day,c.hour,c.title,c.number,c.place,c.map.url])]));const changed=serialize(tabs)!==serialize(next);tabs.splice(0,tabs.length,...next);populate(selected);notice.textContent=(changed?'Cambios cargados':'Sin cambios en las tarjetas')+' · Excel leído a las '+new Date().toLocaleTimeString('es-MX');}
 async function fromAndroid(data){try{await readExcel(Uint8Array.from(atob(data),c=>c.charCodeAt(0)).buffer)}catch(e){notice.textContent='No se pudo leer salidas.xlsx.'}}
 function refresh(){if(window.Android){notice.textContent='Descargando la hoja Salidas…';Android.refresh()}else signal('Este mazo contiene las fechas del envío. Pida al remitente la versión actualizada.')}
+function slugify(name){
+ const rep={'á':'a','é':'e','í':'i','ó':'o','ú':'u','ñ':'n','ü':'u'};
+ return name.toLowerCase().split('').map(ch=>rep[ch]||ch).join('').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
+}
 function send(){
  const selected=tabs[person.selectedIndex];if(!selected||!selected.cards||!selected.cards.length)return;
  const match=names.find(n=>n.startsWith(selected.name.trim()))||selected.name.trim();
  const deck=selected.cards.filter(c=>c.speaker===match);
  if(!deck.length)return;
- if(window.Android){Android.shareDeckPdf(JSON.stringify(deck));return}
- signal('Para enviar el mazo, use la aplicación en el teléfono.');
+ const url='https://mis-negocios.github.io/salidas-nueva/carrusel/?orador='+slugify(match);
+ if(window.Android){Android.shareLink(url);return}
+ signal('Para enviar el carrusel, use la aplicación en el teléfono.');
 }
 function sendChoice(){
  const selected=tabs[person.selectedIndex];if(!selected||!selected.cards||!selected.cards.length)return;
