@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-06T18:42:47.302959Z",
+ "generated_at": "2026-12-06T18:51:44.591219Z",
  "source": "Hoja Salidas 1rqSbxJXl6Fbuw9mo6aFr_pJLFzw48cJdBvVoCJrHH-I (solo lectura)",
  "tabs": [
   {
@@ -496,36 +496,6 @@
      "year": 2026,
      "hour": "6:00 p m.",
      "place": "Granjas san Pablo",
-     "number": "79",
-     "title": "¿A quién prefiere como amigo?",
-     "confirmed": false
-    },
-    {
-     "map": {
-      "url": "https://www.google.com/maps/search/?api=1&query=Sal%C3%B3n%20del%20Reino%20Granjas%20San%20Pablo%20Estado%20de%20M%C3%A9xico",
-      "exact": false
-     },
-     "speaker": "Edgar López",
-     "day": 2,
-     "month": 1,
-     "year": 2027,
-     "hour": "Sábado, 6:00 p. m.",
-     "place": "Granjas San Pablo",
-     "number": "79",
-     "title": "¿A quién prefiere como amigo?",
-     "confirmed": false
-    },
-    {
-     "map": {
-      "url": "https://maps.app.goo.gl/GcCuKyLeHGFS2Rm3A",
-      "exact": true
-     },
-     "speaker": "Edgar López",
-     "day": 20,
-     "month": 3,
-     "year": 2027,
-     "hour": "Sábado, 6:00 p. m.",
-     "place": "Granjas San Pablo",
      "number": "79",
      "title": "¿A quién prefiere como amigo?",
      "confirmed": false
