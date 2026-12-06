@@ -135,10 +135,11 @@ async function readExcel(buffer){
  for(const tab of book.getElementsByTagName('sheet')){
  const rel=[...rels.getElementsByTagName('Relationship')].find(x=>x.getAttribute('Id')===tab.getAttribute('r:id'));const path=new URL(rel.getAttribute('Target'),'https://local/xl/workbook.xml').pathname.slice(1);const sheet=await xml(path),rows=[];
  for(const c of sheet.getElementsByTagName('c')){const [,letters,num]=c.getAttribute('r').match(/^([A-Z]+)(\d+)$/);if(letters.length>1)continue;const row=rows[+num-1]??=[];let v=c.querySelector('v')?.textContent||'';if(c.getAttribute('t')==='s')v=strings[+v];else if(c.getAttribute('t')==='inlineStr')v=c.textContent;else if(+v>40000&&+v<70000)v=new Date((Math.floor(+v)-25569)*86400000).toISOString().slice(0,10);row[letters.charCodeAt(0)-65]=v}
- sheets.push({name:tab.getAttribute('name'),rows})}load(sheets)
+ sheets.push({name:tab.getAttribute('name'),rows})}return sheets
 }
 
 const names=['Ezequiel Quiroz','Lucio Antonio Cenobio','Daniel Morales','Alejandro Martínez','Edgar López'];
+let TITULOS={}; // numero -> titulo, desde data.json de respaldo
 function collect(sheets){
  const result=[];
  sheets.forEach(({name,rows})=>{
@@ -154,10 +155,14 @@ function collect(sheets){
  let y=Number(full?.[3]??iso?.[1]);
  if(!y){for(let j=r;j>=0;j--){const marker=String(rows[j]?.[0]??'').match(/(?:^|\s)(20\d{2})(?:\.0)?\s*$/);if(marker){y=Number(marker[1]);break}}}
  if(!y||m<1||m>12||d<1||d>new Date(y,m,0).getDate()||!val(2)||!val(1)||!(/:|[ap]\.?m|^0\.\d|^sabado \d/i.test(val(1))))continue;
- const titleValue=/t[ií]tulo/i.test(String(rows[r+6]?.[0]))?val(6):val(5);
+ const tituloFila=/t[ií]tulo/i.test(String(rows[r+6]?.[0]))?6:5;
+ const titleValue=val(tituloFila);
+ const confirmed=/^s[ií]/i.test(String(rows[r+tituloFila+1]?.[col]??'').trim());
  let hour=val(1);if(/^0\.\d+$/.test(hour)){const min=Math.round(Number(hour)*1440);hour=Math.floor(min/60)+':'+String(min%60).padStart(2,'0')}
- const id=v=>v.match(/^(?:(?:bosquejo|no\.)\s*)*(\d+)(?:\.0)?$/i)?.[1]||'';const num=id(val(4))||id(val(3));
- result.push({map:mapFor(val(3),val(2)),speaker,day:d,month:m,year:y,hour:hour.replace(/^(\d+:\d\d):00$/,'$1'),place:val(2),number:num,title:/https?:|contacto:|^(julio|enero|febrero|marzo|abril|mayo|junio|agosto|septiembre|octubre|noviembre|diciembre)$/i.test(titleValue)?'':titleValue})
+ const id=v=>v.match(/^(?:(?:bosquejo|no\.?)\s*)*(\d+)(?:\.0)?$/i)?.[1]||'';const num=id(val(4))||id(val(3));
+ let title=/https?:|contacto:|^(julio|enero|febrero|marzo|abril|mayo|junio|agosto|septiembre|octubre|noviembre|diciembre)$/i.test(titleValue)?'':titleValue;
+ if(!title&&num)title=TITULOS[num]||'';
+ result.push({map:mapFor(val(3),val(2)),speaker,day:d,month:m,year:y,hour:hour.replace(/^(\d+:\d\d):00$/,'$1'),place:val(2),number:num,title,confirmed})
  }});
  return result.sort((a,b)=>a.year-b.year||a.month-b.month||a.day-b.day)
 }
@@ -171,7 +176,7 @@ function mapFor(location,place){
 }
 
 function load(sheets){const selected=person.value;const next=sheets.map(s=>({name:s.name,cards:collect([s]),url:''}));if(!next.some(t=>names.some(n=>n.startsWith(t.name.trim()))))throw Error('Excel incorrecto');const serialize=list=>JSON.stringify(list.map(t=>[t.name,t.cards.map(c=>[c.speaker,c.year,c.month,c.day,c.hour,c.title,c.number,c.place,c.map.url])]));const changed=serialize(tabs)!==serialize(next);tabs.splice(0,tabs.length,...next);populate(selected);notice.textContent=(changed?'Cambios cargados':'Sin cambios en las tarjetas')+' · Excel leído a las '+new Date().toLocaleTimeString('es-MX');}
-async function fromAndroid(data){try{await readExcel(Uint8Array.from(atob(data),c=>c.charCodeAt(0)).buffer)}catch(e){notice.textContent='No se pudo leer salidas.xlsx.'}}
+async function fromAndroid(data){try{load(await readExcel(Uint8Array.from(atob(data),c=>c.charCodeAt(0)).buffer))}catch(e){notice.textContent='No se pudo leer salidas.xlsx.'}}
 function refresh(){notice.textContent='Actualizando…';cargarDatos().then(()=>{notice.textContent='Datos actualizados · '+new Date().toLocaleTimeString('es-MX')}).catch(()=>{notice.textContent='No se pudo actualizar. Revisa tu conexión.'})}
 function send(){copiarLiga()}
 function sendChoice(){copiarLiga()}
@@ -241,10 +246,8 @@ function copiarTexto(texto){
 }
 function copiarLiga(){copiarTexto(location.href)}
 function oradorParam(){return new URLSearchParams(location.search).get('orador')||''}
-async function cargarDatos(){
-  const res=await fetch('data.json',{cache:'no-store'});
-  if(!res.ok)throw new Error('No se pudo cargar data.json');
-  const data=await res.json();
+var HOJA_XLSX_URL='https://docs.google.com/spreadsheets/d/1rqSbxJXl6Fbuw9mo6aFr_pJLFzw48cJdBvVoCJrHH-I/export?format=xlsx';
+function pintarDatos(data){
   tabs.length=0;
   for(const t of data.tabs)tabs.push({name:t.name,cards:t.cards,url:''});
   const q=oradorParam().toLowerCase().trim();
@@ -261,12 +264,45 @@ async function cargarDatos(){
       document.getElementById('titulo-orador').textContent=tab.cards[0]?.speaker||tab.name;
       populate(tab.name);
       notice.textContent='Carrusel de '+(tab.cards[0]?.speaker||tab.name)+' · '+tab.cards.length+' tarjetas';
-      return;
+      return true;
     }
     notice.textContent='No se encontró el orador "'+q+'". Elige uno de la lista.';
   }
   vistaCarrusel.hidden=true;vistaLista.hidden=false;
   mostrarLista(data);
+  return false;
+}
+async function cargarDatos(){
+  // 1) Respaldo data.json: pinta de inmediato y da los titulos por
+  //    numero de discurso para las tarjetas que no traen titulo.
+  let respaldo=null;
+  try{
+    const res=await fetch('data.json',{cache:'no-store'});
+    if(res.ok){
+      respaldo=await res.json();
+      for(const t of respaldo.tabs)for(const c of t.cards)if(c.number&&c.title)TITULOS[c.number]=c.title;
+      pintarDatos(respaldo);
+    }
+  }catch(e){}
+  // 2) Hoja Salidas EN VIVO: se descarga como xlsx (igual que la app
+  //    Salidas Nueva) y se parsea con el mismo collect(). Google
+  //    permite la descarga desde GitHub Pages (CORS abierto).
+  try{
+    const res=await fetch(HOJA_XLSX_URL,{cache:'no-store'});
+    if(!res.ok)throw new Error('HTTP '+res.status);
+    const sheets=await readExcel(await res.arrayBuffer());
+    const conocidas=sheets.filter(sh=>names.some(n=>n.startsWith(sh.name.trim())));
+    if(!conocidas.length)throw new Error('Sin pestanas conocidas');
+    conocidas.sort((a,b)=>names.findIndex(n=>n.startsWith(a.name.trim()))-names.findIndex(n=>n.startsWith(b.name.trim())));
+    const vivo={tabs:conocidas.map(sh=>({name:sh.name.trim(),cards:collect([sh])}))};
+    const total=vivo.tabs.reduce((n,t)=>n+t.cards.length,0);
+    if(!total)throw new Error('Sin tarjetas');
+    pintarDatos(vivo);
+    return;
+  }catch(e){
+    if(respaldo){notice.textContent='Sin conexión con la hoja; mostrando datos guardados.';return}
+    throw e;
+  }
 }
 function mostrarLista(data){
   const lista=document.getElementById('lista-oradores');
