@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-06T18:51:44.591219Z",
+ "generated_at": "2026-12-06T19:14:42.878016Z",
  "source": "Hoja Salidas 1rqSbxJXl6Fbuw9mo6aFr_pJLFzw48cJdBvVoCJrHH-I (solo lectura)",
  "tabs": [
   {
@@ -114,8 +114,8 @@
     },
     {
      "map": {
-      "url": "https://www.google.com/maps/search/?api=1&query=Sal%C3%B3n%20del%20Reino%20IMMEX%20Estado%20de%20M%C3%A9xico",
-      "exact": false
+      "url": "https://www.google.com/maps/search/?api=1&query=https%3A%2F%2Fhub.jw.org%2Fmeetings%2Fgoto%2Fentry-point%2Fmeetings%3Fscope_kind%3Dlocation%26scope_id%3Ddf583d83-6182-5df6-910c-34855780a15b%26eventId%3D7fccf0b7-cec0-43f2-b423-53609476a020",
+      "exact": true
      },
      "speaker": "Ezequiel Quiroz",
      "day": 5,
@@ -129,8 +129,8 @@
     },
     {
      "map": {
-      "url": "https://www.google.com/maps/search/?api=1&query=Sal%C3%B3n%20del%20Reino%20IMMEX%20Estado%20de%20M%C3%A9xico",
-      "exact": false
+      "url": "https://www.google.com/maps/search/?api=1&query=https%3A%2F%2Fhub.jw.org%2Fmeetings%2Fgoto%2Fentry-point%2Fmeetings%3Fscope_kind%3Dlocation%26scope_id%3Ddf583d83-6182-5df6-910c-34855780a15b%26eventId%3D7fccf0b7-cec0-43f2-b423-53609476a020",
+      "exact": true
      },
      "speaker": "Ezequiel Quiroz",
      "day": 19,
@@ -159,8 +159,8 @@
     },
     {
      "map": {
-      "url": "https://www.google.com/maps/search/?api=1&query=Sal%C3%B3n%20del%20Reino%20Ejidos%20Ecatepec%20Estado%20de%20M%C3%A9xico",
-      "exact": false
+      "url": "https://www.google.com/maps/search/?api=1&query=Ejidos-Ecatepec%2C%20M%C3%A9x.",
+      "exact": true
      },
      "speaker": "Ezequiel Quiroz",
      "day": 13,
@@ -286,8 +286,8 @@
     },
     {
      "map": {
-      "url": "https://www.google.com/maps/search/?api=1&query=Sal%C3%B3n%20del%20Reino%20IMMEX%20Estado%20de%20M%C3%A9xico",
-      "exact": false
+      "url": "https://www.google.com/maps/search/?api=1&query=https%3A%2F%2Fhub.jw.org%2Fmeetings%2Fgoto%2Fentry-point%2Fmeetings%3Fscope_kind%3Dlocation%26scope_id%3Ddf583d83-6182-5df6-910c-34855780a15b%26eventId%3D7fccf0b7-cec0-43f2-b423-53609476a020",
+      "exact": true
      },
      "speaker": "Lucio Antonio Cenobio",
      "day": 19,
@@ -331,8 +331,8 @@
     },
     {
      "map": {
-      "url": "https://www.google.com/maps/search/?api=1&query=Sal%C3%B3n%20del%20Reino%20Ejidos%20Ecatepec%20Estado%20de%20M%C3%A9xico",
-      "exact": false
+      "url": "https://www.google.com/maps/search/?api=1&query=Ejidos-Ecatepec%2C%20M%C3%A9x.",
+      "exact": true
      },
      "speaker": "Lucio Antonio Cenobio",
      "day": 27,
@@ -398,8 +398,8 @@
     },
     {
      "map": {
-      "url": "https://www.google.com/maps/search/?api=1&query=Sal%C3%B3n%20del%20Reino%20Unidad%20Morelos%20Estado%20de%20M%C3%A9xico",
-      "exact": false
+      "url": "https://www.google.com/maps/search/?api=1&query=https%3A%2F%2Fhub.jw.org%2Fmeetings%2Fgoto%2Fentry-point%2Fmeetings%3Fscope_kind%3Dlocation%26scope_id%3Db9767ea5-9589-5f50-ad82-4d60af56afb7%26eventId%3Dc350b7b1-dbc6-494f-9a72-5ba2c4402a65",
+      "exact": true
      },
      "speaker": "Daniel Morales",
      "day": 1,
@@ -498,7 +498,7 @@
      "place": "Granjas san Pablo",
      "number": "79",
      "title": "¿A quién prefiere como amigo?",
-     "confirmed": false
+     "confirmed": true
     }
    ]
   }

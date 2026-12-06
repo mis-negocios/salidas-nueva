@@ -1055,7 +1055,20 @@
       /* ---------- Enviar ---------- */
       document.getElementById("cong").addEventListener("input", function () { this.classList.remove("falta"); });
       document.getElementById("horarioSuReunion").addEventListener("input", function () { this.classList.remove("falta"); });
-      document.getElementById("ubicacionCong").addEventListener("input", function () { this.classList.remove("falta"); });
+      document.getElementById("ubicacionCong").addEventListener("input", function () { this.classList.remove("falta"); actualizarBotonMaps(); });
+      // El botón de Maps abre lo que haya en el campo: si es liga de
+      // Maps, la liga tal cual; si es dirección escrita, la búsqueda
+      // de esa dirección completa. Sin nada, abre Maps para buscar.
+      function actualizarBotonMaps() {
+        var btn = document.querySelector(".btn-maps");
+        if (!btn) return;
+        var v = document.getElementById("ubicacionCong").value.trim();
+        var liga = v.match(/https:\/\/(?:maps\.app\.goo\.gl\/|(?:www\.)?google\.com(?:\.mx)?\/maps\/|maps\.google\.com\/|goo\.gl\/maps\/)[^\s<>"]+/i);
+        btn.href = liga ? liga[0]
+          : v ? "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(v)
+          : "https://www.google.com/maps";
+      }
+      actualizarBotonMaps();
 
       /* ---------- Guardar en la hoja Salidas (Cerebro) ---------- */
       // La página manda al Cerebro lo mismo que manda por WhatsApp, pero

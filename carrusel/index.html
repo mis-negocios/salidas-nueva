@@ -172,8 +172,11 @@ function mapFor(location,place){
  const direct=location.match(/https:\/\/(?:maps\.app\.goo\.gl\/|(?:www\.)?google\.com(?:\.mx)?\/maps\/|maps\.google\.com\/|goo\.gl\/maps\/)[^\s<>"]+/i);
  if(direct)return {url:direct[0],exact:true};
  const coords=location.match(/(?:^|\s)(-?\d{1,2}\.\d{4,})\s*[, ]\s*(-?\d{1,3}\.\d{4,})(?:\s|$)/);
- const query=coords?coords[1]+','+coords[2]:'Salón del Reino '+place.replace(/^(?:cong\.?|c\.)\s*/i,'')+' Estado de México';
- return {url:'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(query),exact:Boolean(coords)};
+ // Dirección escrita: buscar ESA dirección completa en Maps (antes se
+ // ignoraba y se buscaba solo 'Salón del Reino <congregación>').
+ const direccion=location.trim();
+ const query=coords?coords[1]+','+coords[2]:(direccion||'Salón del Reino '+place.replace(/^(?:cong\.?|c\.)\s*/i,'')+' Estado de México');
+ return {url:'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(query),exact:Boolean(coords||direccion)};
 }
 
 function load(sheets){const selected=person.value;const next=sheets.map(s=>({name:s.name,cards:collect([s]),url:''}));if(!next.some(t=>names.some(n=>n.startsWith(t.name.trim()))))throw Error('Excel incorrecto');const serialize=list=>JSON.stringify(list.map(t=>[t.name,t.cards.map(c=>[c.speaker,c.year,c.month,c.day,c.hour,c.title,c.number,c.place,c.map.url,c.location||''])]));const changed=serialize(tabs)!==serialize(next);tabs.splice(0,tabs.length,...next);populate(selected);notice.textContent=(changed?'Cambios cargados':'Sin cambios en las tarjetas')+' · Excel leído a las '+new Date().toLocaleTimeString('es-MX');}
@@ -393,6 +396,17 @@ function enlaceReagendar(card){
     +'&discurso='+encodeURIComponent(card.number||'')
     +'&mes='+encodeURIComponent(mes);
 }
+function mensajeConfirmacionParaRaymundo(card){
+  const paraEncargado='Hermano, el hermano '+card.speaker
+    +' confirma su visita el '+fechaLarga(card)
+    +(card.hour?' a las '+card.hour:'')
+    +(card.number?', discurso '+card.number:'')+'.';
+  return 'Hola Raymundo, soy '+card.speaker+'. Confirmo mi visita a '
+    +(card.place||'')+' el '+fechaLarga(card)
+    +(card.hour?' a las '+card.hour:'')
+    +'. La salida quedó registrada en el carrusel.'
+    +'\n\nMensaje preparado para el encargado:\n'+paraEncargado;
+}
 function mensajeParaRaymundo(card){
   const paraEncargado='Hermano, el hermano '+card.speaker
     +' no podrá cubrir su visita en esta fecha ('+fechaLarga(card)+').'
@@ -445,6 +459,13 @@ async function responder(btn,card){
     if(o&&o.ok){
       if(accion==='confirmar'){
         if(msg)msg.textContent='¡Gracias! Tu respuesta quedó registrada: sí puedes asistir.';
+        const aviso=document.createElement('a');
+        aviso.className='resp-wa';
+        aviso.href='https://wa.me/525632082782?text='+encodeURIComponent(mensajeConfirmacionParaRaymundo(card));
+        aviso.target='_blank';
+        aviso.rel='noopener noreferrer';
+        aviso.textContent='Avisar a Raymundo';
+        caja.append(aviso);
       }else{
         if(msg)msg.textContent='La salida quedó cancelada. Gracias por avisar.';
         const aviso=document.createElement('a');
