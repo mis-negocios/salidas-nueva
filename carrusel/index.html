@@ -401,6 +401,9 @@ function enlaceReagendar(card){
     +'&discurso='+encodeURIComponent(card.number||'')
     +'&mes='+encodeURIComponent(mes);
 }
+function horaCorta(card){
+  return String(card.hour||'').replace(/^(lunes|martes|miércoles|miercoles|jueves|viernes|sábado|sabado|domingo),?\s*/i,'').trim();
+}
 function refDiscurso(card){
   if(card.number)return ', discurso '+card.number;
   if(card.title)return ', discurso «'+card.title+'»';
@@ -409,13 +412,13 @@ function refDiscurso(card){
 function mensajeConfirmacionParaRaymundo(card){
   const paraEncargado='Hermano, el hermano '+card.speaker
     +' confirma su visita el '+fechaLarga(card)
-    +(card.hour?' a las '+card.hour:'')
+    +(horaCorta(card)?' a las '+horaCorta(card):'')
     +refDiscurso(card)+'.'
     +((card.map&&card.map.url)?'\nUbicación: '+card.map.url:'');
   return 'Hola Raymundo, soy '+card.speaker+'. Confirmo mi visita a '
     +(card.place||'')+' el '+fechaLarga(card)
-    +(card.hour?' a las '+card.hour:'')
-    +'. La salida quedó registrada en el carrusel.'
+    +(horaCorta(card)?' a las '+horaCorta(card):'')
+    +(/\.$/.test(horaCorta(card))?'':' .').replace(' .','.')+' La salida quedó registrada en el carrusel.'
     +'\n\nMensaje preparado para el encargado:\n'+paraEncargado;
 }
 function mensajeParaRaymundo(card){
@@ -432,7 +435,7 @@ function mensajeFalloParaRaymundo(card,accion,razon){
   const intento=accion==='confirmar'?'confirmar mi visita':'cancelar mi visita';
   return 'Hola Raymundo, soy '+card.speaker+'. Intenté '+intento+' a '
     +(card.place||'su congregación')+' el '+fechaLarga(card)
-    +(card.hour?' a las '+card.hour:'')+refDiscurso(card)
+    +(horaCorta(card)?' a las '+horaCorta(card):'')+refDiscurso(card)
     +', pero no se pudo registrar. Razón: '+razon
     +(accion==='cancelar'?'\nTarjeta editable para reagendar:\n'+enlaceReagendar(card):'');
 }
