@@ -1102,21 +1102,26 @@
       var SLUG_CARRUSEL = { lucio: "lucio-antonio-cenobio", ezequiel: "ezequiel-quiroz",
         daniel: "daniel-morales", alejandro: "alejandro-martinez", edgar: "edgar-lopez" };
       function ligaCarrusel(o) {
-        return "https://mis-negocios.github.io/salidas-nueva/carrusel/?orador=" + SLUG_CARRUSEL[o.id] + "&v=ubicacion2-20261206";
+        return "https://mis-negocios.github.io/salidas-nueva/carrusel/?orador=" + SLUG_CARRUSEL[o.id] + "&v=whatsapp-20261206";
       }
       // Enlace wa.me al orador con su tarjeta ya escrita, para que
       // Raymundo solo lo toque y se abra el WhatsApp de ese orador.
       // Va dentro del mensaje que recibe Raymundo; no se muestra en
       // pantalla ni se ven los números.
+      function telefonoWhatsApp(tel) {
+        var d = String(tel || "").replace(/\D/g, "");
+        if (d.length === 10) d = "52" + d;
+        return d;
+      }
       function enlaceTarjetaOrador(cong, horarioTxt, ubicacionTxt, e) {
         var texto = [
           "Hola hermano y amigo, la congregación " + cong +
             " te invita cordialmente a discursar. " +
             "Abre el enlace para ver los detalles y confirmar.",
-          "Ubicación: " + ligaUbicacion(ubicacionTxt),
           ligaCarrusel(e.o)
         ].join("\n");
-        return "https://wa.me/52" + e.o.tel + "?text=" + encodeURIComponent(texto);
+        return "https://wa.me/" + telefonoWhatsApp(e.o.tel) +
+          "?text=" + encodeURIComponent(texto);
       }
       var CEREBRO_URL = "https://script.google.com/macros/s/AKfycbwdhRKZtcQePzd3_4ONzhNjHFF7Wq_MpmN4AH95ux3ke3V3H-al_vCA66dxZo4EUU__1A/exec";
 
@@ -1173,7 +1178,10 @@
         });
       }
 
+      var envioEnCurso = false;
+      var salidasYaGuardadas = {};
       document.getElementById("btnEnviar").addEventListener("click", function () {
+        if (envioEnCurso) return;
         var aviso = document.getElementById("avisoFinal");
         var congInput = document.getElementById("cong");
         var cong = congInput.value.trim();
@@ -1263,7 +1271,7 @@
         // dentro del texto preparado para ese orador.
         var lineasTarjetas = [];
         envios.forEach(function (env) {
-          lineasTarjetas.push("Enviar a " + nombreCorto(env.o) + ": " +
+          lineasTarjetas.push("Enviar a " + env.o.nombre + ": " +
             enlaceTarjetaOrador(cong, horarioTxt, ubicacionTxt, env));
         });
         var mensaje = mensajeResumen + "\n" + lineasTarjetas.join("\n");
@@ -1273,17 +1281,25 @@
         aviso.innerHTML = "<strong>Guardando en la hoja…</strong> 0 de " + envios.length + " salida(s). Esto puede tardar unos segundos por salida.";
         aviso.scrollIntoView({ behavior: "smooth", block: "center" });
 
-        var resultados = [];
+        envioEnCurso = true;
+        var resultados = envios.filter(function (env) {
+          return salidasYaGuardadas[env.o.id + "|" + env.fecha + "|" + env.d.n];
+        }).map(function (env) { return { env: env, ok: true }; });
+        var pendientes = envios.filter(function (env) {
+          return !salidasYaGuardadas[env.o.id + "|" + env.fecha + "|" + env.d.n];
+        });
         var cadena = Promise.resolve();
-        envios.forEach(function (env) {
+        pendientes.forEach(function (env) {
           cadena = cadena.then(function () {
             return guardarSalidaHoja(mensajeHoja(cong, horarioTxt, ubicacionTxt, env)).then(function (r) {
+              if (r.ok) salidasYaGuardadas[env.o.id + "|" + env.fecha + "|" + env.d.n] = true;
               resultados.push({ env: env, ok: r.ok, reason: r.reason, tipo: r.tipo });
               aviso.innerHTML = "<strong>Guardando en la hoja…</strong> " + resultados.length + " de " + envios.length + " salida(s). Esto puede tardar unos segundos por salida.";
             });
           });
         });
         cadena.then(function () {
+          envioEnCurso = false;
           var guardados = resultados.filter(function (r) { return r.ok; }).length;
           var lista = '<ul style="margin:10px 0 0;padding-left:20px">' + resultados.map(function (r) {
             return "<li>" + (r.ok ? "✓ " : "⚠ ") + r.env.o.nombre + " — " + r.env.fecha + (r.ok ? ": guardado en la hoja" : ": necesita revisión — " + r.reason) + "</li>";
@@ -1294,7 +1310,7 @@
             titulo = "<strong>Listo.</strong> Las " + guardados + " salida(s) quedaron guardadas en la hoja.";
             btn.textContent = "Enviado";
           } else if (guardados > 0) {
-            titulo = "<strong>⚠ No se guardó todo en la hoja.</strong> Se guardaron " + guardados + " de " + envios.length + " salida(s). WhatsApp NO se abrió solo: revise el aviso de abajo, corrija lo que falte y vuelva a tocar «Enviar por WhatsApp», o mande el mensaje con el botón verde para que el encargado anote a mano las que faltan.";
+            titulo = "<strong>⚠ No se guardó todo en la hoja.</strong> Se guardaron " + guardados + " de " + envios.length + " salida(s). WhatsApp NO se abrió solo: revise el aviso de abajo, corrija lo que falte y vuelva a tocar «Enviar por WhatsApp»,";
             btn.disabled = false;
             btn.textContent = "Enviar por WhatsApp";
           } else {
@@ -1302,20 +1318,22 @@
             // servidor rechazó (p. ej. mes con dos salidas), se dice eso.
             var falloRed = resultados.some(function (r) { return !r.ok && r.tipo === "red"; });
             titulo = falloRed
-              ? "<strong>⚠ No se pudo guardar en la hoja.</strong> WhatsApp NO se abrió solo. Revise su internet y vuelva a tocar «Enviar por WhatsApp», o mande el mensaje con el botón verde para que el encargado lo anote a mano."
-              : "<strong>⚠ No se guardó en la hoja.</strong> El servidor contestó y rechazó el guardado por la razón de abajo; no es problema de internet. WhatsApp NO se abrió solo. Corrija lo indicado y vuelva a tocar «Enviar por WhatsApp», o mande el mensaje con el botón verde para que el encargado lo anote a mano.";
+              ? "<strong>⚠ No se pudo guardar en la hoja.</strong> WhatsApp NO se abrió solo. Revise su internet y vuelva a tocar «Enviar por WhatsApp»,"
+              : "<strong>⚠ No se guardó en la hoja.</strong> El servidor contestó y rechazó el guardado por la razón de abajo; no es problema de internet. WhatsApp NO se abrió solo. Corrija lo indicado y vuelva a tocar «Enviar por WhatsApp»,";
             btn.disabled = false;
             btn.textContent = "Enviar por WhatsApp";
           }
           aviso.className = todoGuardado ? "aviso ok" : "aviso error";
-          aviso.innerHTML = titulo + lista +
+          aviso.innerHTML = titulo + lista + (todoGuardado ?
             " Este es el mensaje que llegará por WhatsApp. " +
             "Si WhatsApp no se abrió solo, toque el botón verde «Abrir WhatsApp y enviar»; " +
             "o copie el mensaje y péguelo directo en WhatsApp:" +
             "<pre></pre>" +
             '<div class="fila"><a class="btn-wa2" target="_blank" rel="noopener" href="' + url + '">Abrir WhatsApp y enviar</a>' +
-            '<button type="button" class="btn-copiar">Copiar mensaje</button></div>';
-          aviso.querySelector("pre").textContent = mensajeResumen;
+            '<button type="button" class="btn-copiar">Copiar mensaje</button></div>'
+            : " WhatsApp no se abrió. Corrija lo indicado y vuelva a tocar «Enviar por WhatsApp».");
+          if (todoGuardado) {
+          aviso.querySelector("pre").textContent = mensaje;
           aviso.querySelector(".btn-copiar").addEventListener("click", function () {
             var b = this;
             function hecho() { b.textContent = "¡Copiado!"; setTimeout(function () { b.textContent = "Copiar mensaje"; }, 2000); }
@@ -1336,6 +1354,7 @@
               navigator.clipboard.writeText(mensaje).then(hecho, respaldo);
             } else { respaldo(); }
           });
+          }
           // El WhatsApp a Raymundo se abre solo si TODO quedó guardado
           // en la hoja. Si algo falló, no se sigue como si nada: queda
           // el aviso rojo en pantalla y el botón verde como camino

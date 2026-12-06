@@ -40,6 +40,7 @@ html.ampliada .details h2{font-size:clamp(24px,7vw,38px)}
 /* --- Botones de confirmación del orador --- */
 .resp{margin-top:16px;border-top:1px solid #425162;padding-top:14px}
 .resp-msg{font:600 14px/1.4 system-ui;color:#e8d9ac;margin:0 0 10px}
+.resp-msg.error{color:#ffb3b3;background:#4a1f1f;border:1px solid #a33;border-radius:10px;padding:10px}
 .resp-msg:empty{display:none}
 .resp button{display:block;width:100%;margin-top:8px;padding:12px;border-radius:12px;font:650 15px system-ui;cursor:pointer}
 .resp-si{background:#214f45;color:#fff;border:1px solid #7fae7f}
@@ -392,7 +393,7 @@ function textoSalida(card){
 function enlaceReagendar(card){
   const ubicacion=card.location||'';
   const mes=card.year+'-'+String(card.month).padStart(2,'0');
-  return 'https://mis-negocios.github.io/salidas-nueva/reagendar/?v=ubicacion2-20261206'
+  return 'https://mis-negocios.github.io/salidas-nueva/reagendar/?v=whatsapp-20261206'
     +'&solo='+encodeURIComponent(slugify(card.speaker))
     +'&cong='+encodeURIComponent(card.place||'')
     +'&horario='+encodeURIComponent(card.hour||'')
@@ -400,11 +401,16 @@ function enlaceReagendar(card){
     +'&discurso='+encodeURIComponent(card.number||'')
     +'&mes='+encodeURIComponent(mes);
 }
+function refDiscurso(card){
+  if(card.number)return ', discurso '+card.number;
+  if(card.title)return ', discurso «'+card.title+'»';
+  return '';
+}
 function mensajeConfirmacionParaRaymundo(card){
   const paraEncargado='Hermano, el hermano '+card.speaker
     +' confirma su visita el '+fechaLarga(card)
     +(card.hour?' a las '+card.hour:'')
-    +(card.number?', discurso '+card.number:'')+'.'
+    +refDiscurso(card)+'.'
     +((card.map&&card.map.url)?'\nUbicación: '+card.map.url:'');
   return 'Hola Raymundo, soy '+card.speaker+'. Confirmo mi visita a '
     +(card.place||'')+' el '+fechaLarga(card)
@@ -422,6 +428,31 @@ function mensajeParaRaymundo(card){
     +'. La salida quedó cancelada en el carrusel.'
     +'\n\nMensaje preparado para el encargado:\n'+paraEncargado;
 }
+function mensajeFalloParaRaymundo(card,accion,razon){
+  const intento=accion==='confirmar'?'confirmar mi visita':'cancelar mi visita';
+  return 'Hola Raymundo, soy '+card.speaker+'. Intenté '+intento+' a '
+    +(card.place||'su congregación')+' el '+fechaLarga(card)
+    +(card.hour?' a las '+card.hour:'')+refDiscurso(card)
+    +', pero no se pudo registrar. Razón: '+razon
+    +(accion==='cancelar'?'\nTarjeta editable para reagendar:\n'+enlaceReagendar(card):'');
+}
+function agregarAvisoWhatsApp(caja,textoMensaje,etiqueta){
+  caja.querySelectorAll('.resp-wa,.resp-copiar').forEach(x=>x.remove());
+  const aviso=document.createElement('a');
+  aviso.className='resp-wa';
+  aviso.href='https://wa.me/525632082782?text='+encodeURIComponent(textoMensaje);
+  aviso.target='_blank';aviso.rel='noopener noreferrer';
+  aviso.textContent=etiqueta;
+  caja.append(aviso);
+  const copiar=document.createElement('button');
+  copiar.type='button';copiar.className='resp-copiar';copiar.textContent='Copiar mensaje';
+  copiar.onclick=()=>{
+    const hecho=()=>{copiar.textContent='¡Copiado!';setTimeout(()=>copiar.textContent='Copiar mensaje',2000)};
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(textoMensaje).then(hecho,()=>window.prompt('Copia este mensaje:',textoMensaje));
+    else window.prompt('Copia este mensaje:',textoMensaje);
+  };
+  caja.append(copiar);
+}
 async function enviarCerebro(accion,texto){
   // Sin accion, el Cerebro guarda la salida como nueva (sin guarda de
   // duplicados): solo se usa tras el "No encontré esa salida".
@@ -429,8 +460,17 @@ async function enviarCerebro(accion,texto){
     +'text='+encodeURIComponent(texto)
     +'&destination='+encodeURIComponent('salidas')
     +'&source='+encodeURIComponent('web');
-  const res=await fetch(url,{cache:'no-store'});
-  return res.json();
+  try{
+    const res=await fetch(url,{cache:'no-store'});
+    return await res.json();
+  }catch(e){
+    // Un solo reintento ante fallo de red en confirmar/cancelar.
+    // Guardar nuevo no se reintenta: podría duplicar si sí guardó.
+    if(!accion)throw e;
+    await new Promise(r=>setTimeout(r,2000));
+    const res=await fetch(url,{cache:'no-store'});
+    return res.json();
+  }
 }
 function noEncontroSalida(o){
   if(!o)return false;
@@ -449,17 +489,12 @@ async function responder(btn,card){
   if(avisoAnterior)avisoAnterior.remove();
   if(msg)msg.textContent='Enviando…';
   const texto=textoSalida(card);
-  const fallo=()=>{
-    if(msg)msg.textContent='No se pudo registrar. Por favor avísale a Raymundo por WhatsApp.';
+  const fallo=(razon)=>{
+    razon=razon||'El servidor no contestó que se registró.';
+    if(msg){msg.className='resp-msg error';msg.textContent='No se pudo registrar: '+razon+' Avísale a Raymundo por WhatsApp.';}
     botones.forEach(b=>b.disabled=false);
-    // Aunque el Cerebro rechace, el aviso a Raymundo queda preparado:
-    // si es cancelar, con «¿Me ayudas a reagendarla?» y su enlace.
-    const aviso=document.createElement('a');
-    aviso.className='resp-wa';
-    aviso.href='https://wa.me/525632082782?text='+encodeURIComponent(accion==='confirmar'?mensajeConfirmacionParaRaymundo(card):mensajeParaRaymundo(card));
-    aviso.target='_blank';aviso.rel='noopener noreferrer';
-    aviso.textContent=accion==='confirmar'?'Avisar a Raymundo':'Avisar a Raymundo para reagendar';
-    caja.append(aviso);
+    agregarAvisoWhatsApp(caja,mensajeFalloParaRaymundo(card,accion,razon),
+      accion==='confirmar'?'Avisar a Raymundo':'Avisar a Raymundo para reagendar');
   };
   try{
     let o=await enviarCerebro(accion,texto);
@@ -472,30 +507,17 @@ async function responder(btn,card){
     }
     if(o&&o.ok){
       if(accion==='confirmar'){
-        if(msg)msg.textContent='¡Gracias! Tu respuesta quedó registrada: sí puedes asistir.';
-        const aviso=document.createElement('a');
-        aviso.className='resp-wa';
-        aviso.href='https://wa.me/525632082782?text='+encodeURIComponent(mensajeConfirmacionParaRaymundo(card));
-        aviso.target='_blank';
-        aviso.rel='noopener noreferrer';
-        aviso.textContent='Avisar a Raymundo';
-        caja.append(aviso);
+        if(msg){msg.className='resp-msg';msg.textContent='¡Gracias! Tu respuesta quedó registrada: sí puedes asistir.';}
+        agregarAvisoWhatsApp(caja,mensajeConfirmacionParaRaymundo(card),'Avisar a Raymundo');
       }else{
-        if(msg)msg.textContent='La salida quedó cancelada. Gracias por avisar.';
-        const aviso=document.createElement('a');
-        aviso.className='resp-wa';
-        aviso.href='https://wa.me/525632082782?text='+encodeURIComponent(mensajeParaRaymundo(card));
-        aviso.target='_blank';
-        aviso.rel='noopener noreferrer';
-        aviso.textContent='Avisar a Raymundo para reagendar';
-        caja.append(aviso);
+        if(msg){msg.className='resp-msg';msg.textContent='La salida quedó cancelada. Gracias por avisar.';}
+        agregarAvisoWhatsApp(caja,mensajeParaRaymundo(card),'Avisar a Raymundo para reagendar');
       }
     }else{
-      fallo();
+      fallo((o&&(o.reason||o.message||o.error))||'El servidor rechazó el registro sin dar razón.');
     }
   }catch(e){
-    if(msg)msg.textContent='Sin conexión. Por favor avísale a Raymundo por WhatsApp.';
-    botones.forEach(b=>b.disabled=false);
+    fallo('Sin conexión con el servidor, ni en el reintento.');
   }
 }
 verificarCerebro();
