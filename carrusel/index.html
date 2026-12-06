@@ -45,6 +45,7 @@ html.ampliada .details h2{font-size:clamp(24px,7vw,38px)}
 .resp-si{background:#214f45;color:#fff;border:1px solid #7fae7f}
 .resp-no{background:transparent;color:#f0c9c9;border:1px solid #8a6d6d}
 .resp button:disabled{opacity:.45}
+.resp-wa{display:block;width:100%;margin-top:8px;padding:12px;border-radius:12px;background:#25d366;color:#07351c;border:1px solid #128c4b;font:650 15px system-ui;text-align:center;text-decoration:none;cursor:pointer}
 </style>
 </head>
 <body>
@@ -162,7 +163,7 @@ function collect(sheets){
  const id=v=>v.match(/^(?:(?:bosquejo|no\.?)\s*)*(\d+)(?:\.0)?$/i)?.[1]||'';const num=id(val(4))||id(val(3));
  let title=/https?:|contacto:|^(julio|enero|febrero|marzo|abril|mayo|junio|agosto|septiembre|octubre|noviembre|diciembre)$/i.test(titleValue)?'':titleValue;
  if(!title&&num)title=TITULOS[num]||'';
- result.push({map:mapFor(val(3),val(2)),speaker,day:d,month:m,year:y,hour:hour.replace(/^(\d+:\d\d):00$/,'$1'),place:val(2),number:num,title,confirmed})
+ result.push({map:mapFor(val(3),val(2)),location:val(3),speaker,day:d,month:m,year:y,hour:hour.replace(/^(\d+:\d\d):00$/,'$1'),place:val(2),number:num,title,confirmed})
  }});
  return result.sort((a,b)=>a.year-b.year||a.month-b.month||a.day-b.day)
 }
@@ -175,7 +176,7 @@ function mapFor(location,place){
  return {url:'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(query),exact:Boolean(coords)};
 }
 
-function load(sheets){const selected=person.value;const next=sheets.map(s=>({name:s.name,cards:collect([s]),url:''}));if(!next.some(t=>names.some(n=>n.startsWith(t.name.trim()))))throw Error('Excel incorrecto');const serialize=list=>JSON.stringify(list.map(t=>[t.name,t.cards.map(c=>[c.speaker,c.year,c.month,c.day,c.hour,c.title,c.number,c.place,c.map.url])]));const changed=serialize(tabs)!==serialize(next);tabs.splice(0,tabs.length,...next);populate(selected);notice.textContent=(changed?'Cambios cargados':'Sin cambios en las tarjetas')+' · Excel leído a las '+new Date().toLocaleTimeString('es-MX');}
+function load(sheets){const selected=person.value;const next=sheets.map(s=>({name:s.name,cards:collect([s]),url:''}));if(!next.some(t=>names.some(n=>n.startsWith(t.name.trim()))))throw Error('Excel incorrecto');const serialize=list=>JSON.stringify(list.map(t=>[t.name,t.cards.map(c=>[c.speaker,c.year,c.month,c.day,c.hour,c.title,c.number,c.place,c.map.url,c.location||''])]));const changed=serialize(tabs)!==serialize(next);tabs.splice(0,tabs.length,...next);populate(selected);notice.textContent=(changed?'Cambios cargados':'Sin cambios en las tarjetas')+' · Excel leído a las '+new Date().toLocaleTimeString('es-MX');}
 async function fromAndroid(data){try{load(await readExcel(Uint8Array.from(atob(data),c=>c.charCodeAt(0)).buffer))}catch(e){notice.textContent='No se pudo leer salidas.xlsx.'}}
 function refresh(){notice.textContent='Actualizando…';cargarDatos().then(()=>{notice.textContent='Datos actualizados · '+new Date().toLocaleTimeString('es-MX')}).catch(()=>{notice.textContent='No se pudo actualizar. Revisa tu conexión.'})}
 function send(){copiarLiga()}
@@ -328,7 +329,15 @@ function mostrarLista(data){
 
 // --- Respuesta del orador: "Sí puedo asistir" / "No puedo asistir" ---
 // El toque llega al mismo Cerebro que usa "Pegar lista" (action=
-// confirmar o action=cancelar). La página es pública, así que
+// confirmar o action=cancelar), siempre con el payload completo de
+// la tarjeta. Confirmar primero intenta action=confirmar (marca Sí
+// si la tarjeta ya existe en la hoja); solo si el Cerebro responde
+// que no encontró esa salida, se guarda la salida nueva sin action
+// (con todos los datos, incluida la liga de ubicación) y se vuelve
+// a confirmar. Así no se duplica una salida que ya estaba escrita.
+// Al cancelar, además se ofrece avisar a Raymundo por WhatsApp con
+// el mensaje para el encargado ya preparado y su enlace editable
+// de reagendar. La página es pública, así que
 // cualquiera con la liga puede tocar los botones (por ahora se deja
 // así). IMPORTANTE: los botones solo se activan si el Cerebro es
 // v1.7 o mayor. Con la v1.5 viva, la acción se ignoraría y el texto
@@ -356,6 +365,59 @@ async function verificarCerebro(){
   }catch(e){cerebroOK=false}
   actualizarBotonesResp();
 }
+function fechaLarga(card){
+  return card.day+' de '+months[card.month-1]+' de '+card.year;
+}
+function ubicacionTexto(card){
+  // Liga exacta de Maps si la hay; si no, la ubicación cruda de la hoja.
+  if(card.map&&card.map.exact&&card.map.url)return card.map.url;
+  return card.location||'';
+}
+function textoSalida(card){
+  // Payload completo siempre, igual para confirmar, cancelar y guardar.
+  return 'Orador: '+card.speaker
+    +'\nFecha: '+fechaLarga(card)
+    +'\nHora: '+(card.hour||'')
+    +'\nCongregación: '+(card.place||'')
+    +'\nUbicación: '+ubicacionTexto(card)
+    +'\nDiscurso: N.º '+(card.number||'')+' — '+(card.title||'');
+}
+function enlaceReagendar(card){
+  const ubicacion=card.location||(card.map&&card.map.url)||'';
+  const mes=card.year+'-'+String(card.month).padStart(2,'0');
+  return 'https://mis-negocios.github.io/salidas-nueva/reagendar/'
+    +'?solo='+encodeURIComponent(slugify(card.speaker))
+    +'&cong='+encodeURIComponent(card.place||'')
+    +'&horario='+encodeURIComponent(card.hour||'')
+    +'&ubicacion='+encodeURIComponent(ubicacion)
+    +'&discurso='+encodeURIComponent(card.number||'')
+    +'&mes='+encodeURIComponent(mes);
+}
+function mensajeParaRaymundo(card){
+  const paraEncargado='Hermano, el hermano '+card.speaker
+    +' no podrá cubrir su visita en esta fecha ('+fechaLarga(card)+').'
+    +' ¿Me ayudas a reagendarla?\n'+enlaceReagendar(card);
+  return 'Hola Raymundo, soy '+card.speaker+'. No podré cubrir mi visita a '
+    +(card.place||'')+' el '+fechaLarga(card)
+    +'. La salida quedó cancelada en el carrusel.'
+    +'\n\nMensaje preparado para el encargado:\n'+paraEncargado;
+}
+async function enviarCerebro(accion,texto){
+  // Sin accion, el Cerebro guarda la salida como nueva (sin guarda de
+  // duplicados): solo se usa tras el "No encontré esa salida".
+  const url=CEREBRO_URL+'?'+(accion?'action='+encodeURIComponent(accion)+'&':'')
+    +'text='+encodeURIComponent(texto)
+    +'&destination='+encodeURIComponent('salidas')
+    +'&source='+encodeURIComponent('web');
+  const res=await fetch(url,{cache:'no-store'});
+  return res.json();
+}
+function noEncontroSalida(o){
+  if(!o)return false;
+  const razon=[o.reason,o.message,o.error,o.needsReview,o.detail,o.motivo]
+    .filter(v=>typeof v==='string').join(' ');
+  return (razon+' '+JSON.stringify(o)).includes('No encontré esa salida');
+}
 async function responder(btn,card){
   if(cerebroOK!==true||!card)return;
   const accion=btn.dataset.accion;
@@ -363,17 +425,38 @@ async function responder(btn,card){
   const msg=caja.querySelector('.resp-msg');
   const botones=caja.querySelectorAll('button');
   botones.forEach(b=>b.disabled=true);
+  const avisoAnterior=caja.querySelector('.resp-wa');
+  if(avisoAnterior)avisoAnterior.remove();
   if(msg)msg.textContent='Enviando…';
-  const texto='Orador: '+card.speaker+'\nFecha: '+card.day+' de '+months[card.month-1]+' de '+card.year+'\nDiscurso: '+(card.number||'')+'\nCongregación: '+(card.place||'');
-  const url=CEREBRO_URL+'?action='+encodeURIComponent(accion)+'&text='+encodeURIComponent(texto)+'&destination='+encodeURIComponent('salidas')+'&source='+encodeURIComponent('web');
+  const texto=textoSalida(card);
+  const fallo=()=>{
+    if(msg)msg.textContent='No se pudo registrar. Por favor avísale a Raymundo por WhatsApp.';
+    botones.forEach(b=>b.disabled=false);
+  };
   try{
-    const res=await fetch(url,{cache:'no-store'});
-    const o=await res.json();
+    let o=await enviarCerebro(accion,texto);
+    if(accion==='confirmar'&&!(o&&o.ok)&&noEncontroSalida(o)){
+      // La tarjeta no estaba en la hoja: se guarda completa y se
+      // confirma otra vez. Si guardar falla, no se reintenta (para
+      // no duplicar); si la segunda confirmación falla, tampoco.
+      o=await enviarCerebro(null,texto);
+      if(o&&o.ok)o=await enviarCerebro('confirmar',texto);
+    }
     if(o&&o.ok){
-      if(msg)msg.textContent=accion==='confirmar'?'¡Gracias! Tu respuesta quedó registrada: sí puedes asistir.':'La salida quedó cancelada. Gracias por avisar.';
+      if(accion==='confirmar'){
+        if(msg)msg.textContent='¡Gracias! Tu respuesta quedó registrada: sí puedes asistir.';
+      }else{
+        if(msg)msg.textContent='La salida quedó cancelada. Gracias por avisar.';
+        const aviso=document.createElement('a');
+        aviso.className='resp-wa';
+        aviso.href='https://wa.me/525632082782?text='+encodeURIComponent(mensajeParaRaymundo(card));
+        aviso.target='_blank';
+        aviso.rel='noopener noreferrer';
+        aviso.textContent='Avisar a Raymundo';
+        caja.append(aviso);
+      }
     }else{
-      if(msg)msg.textContent='No se pudo registrar. Por favor avísale a Raymundo por WhatsApp.';
-      botones.forEach(b=>b.disabled=false);
+      fallo();
     }
   }catch(e){
     if(msg)msg.textContent='Sin conexión. Por favor avísale a Raymundo por WhatsApp.';
