@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-06T17:30:08.054133Z",
+ "generated_at": "2026-12-06T17:50:40.218039Z",
  "source": "Hoja Salidas 1rqSbxJXl6Fbuw9mo6aFr_pJLFzw48cJdBvVoCJrHH-I (solo lectura)",
  "tabs": [
   {
@@ -496,6 +496,21 @@
      "year": 2026,
      "hour": "6:00 p m.",
      "place": "Granjas san Pablo",
+     "number": "79",
+     "title": "¿A quién prefiere como amigo?",
+     "confirmed": false
+    },
+    {
+     "map": {
+      "url": "https://www.google.com/maps/search/?api=1&query=Sal%C3%B3n%20del%20Reino%20Marina%20Nacional%20Estado%20de%20M%C3%A9xico",
+      "exact": false
+     },
+     "speaker": "Edgar López",
+     "day": 27,
+     "month": 12,
+     "year": 2026,
+     "hour": "Domingo, 10:00 a. m.",
+     "place": "Marina Nacional",
      "number": "79",
      "title": "¿A quién prefiere como amigo?",
      "confirmed": false
