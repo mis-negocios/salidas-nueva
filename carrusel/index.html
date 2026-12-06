@@ -393,10 +393,18 @@ function textoSalida(card){
 function enlaceReagendar(card){
   const ubicacion=card.location||'';
   const mes=card.year+'-'+String(card.month).padStart(2,'0');
-  return 'https://mis-negocios.github.io/salidas-nueva/reagendar/?v=whatsapp-20261206'
+  // El día de reunión viaja siempre: si la hora guardada no trae día
+  // (p. ej. «18:00» o «10:00 a. m.»), se antepone el día de la fecha de
+  // la tarjeta, para que reagendar solo active ese día.
+  const diasNom=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+  const diaTarjeta=diasNom[new Date(card.year,card.month-1,card.day).getDay()];
+  let horario=String(card.hour||'').trim();
+  if(!/^(lunes|martes|miércoles|miercoles|jueves|viernes|sábado|sabado|domingo)\b/i.test(horario))
+    horario=diaTarjeta+(horario?' '+horario:'');
+  return 'https://mis-negocios.github.io/salidas-nueva/reagendar/?v=dia-reunion-20261206'
     +'&solo='+encodeURIComponent(slugify(card.speaker))
     +'&cong='+encodeURIComponent(card.place||'')
-    +'&horario='+encodeURIComponent(card.hour||'')
+    +'&horario='+encodeURIComponent(horario)
     +'&ubicacion='+encodeURIComponent(ubicacion)
     +'&discurso='+encodeURIComponent(card.number||'')
     +'&mes='+encodeURIComponent(mes);

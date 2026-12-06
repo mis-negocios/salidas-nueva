@@ -354,6 +354,7 @@
               <div style="margin-top: 16px">
                 <label class="flabel" for="horarioSuReunion">Día y hora de su reunión</label>
                 <input type="text" id="horarioSuReunion" placeholder="Ejemplo: domingos a las 10:00 de la mañana" />
+                <p class="campo-ayuda" id="horarioAviso" role="status">Escriba el día y hora de su reunión para activar el calendario.</p>
               </div>
               <div style="margin-top: 20px">
                 <label class="flabel" for="ubicacionCong">Ubicación de su congregación</label>
@@ -414,8 +415,9 @@
 
     <script>
       // La fecha de cada visita se elige en el calendario que se abre al
-      // tocar el campo de fecha: solo se puede escoger el día de reunión
-      // escrito arriba (p. ej. domingos); si no se entiende, cualquier día.
+      // tocar el campo de fecha: SOLO se puede escoger el día de reunión
+      // escrito arriba (p. ej. domingos). Sin día reconocido, ningún día
+      // se activa; nunca se activan sábado y domingo por defecto.
 
       // Oradores y discursos según las tarjetas de la carpeta «Arreglos de Discursos».
       var ORADORES = [
@@ -571,7 +573,8 @@
       }
 
       /* ---------- Calendario para elegir la fecha de cada orador ----------
-         Solo se pueden tocar sábados y domingos disponibles. Capacidad:
+         Solo se puede tocar el día de reunión reconocido arriba.
+         Capacidad:
          dos salidas por mes por orador (dos bloques en la hoja Salidas).
          Se tacha solo la fecha exacta ya asignada a ese orador; con una
          sola salida en el mes las demás fechas siguen disponibles, y si
@@ -582,6 +585,106 @@
       var DIAS_NOM = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
       var fechasSel = {}; // id de orador -> { claveFecha: true }
       ORADORES.forEach(function (o) { fechasSel[o.id] = {}; });
+
+      /* ---------- Día y hora de reunión: reconocimiento robusto ----------
+         El día escrito manda: el calendario solo activa ese día de la
+         semana. Se aceptan acentos o sin acentos, mayúsculas, singular
+         y plural, cualquier día; horas 10:00 a. m., 10 am, 10 de la
+         mañana, 6:00 p. m., 18:00, 6 de la tarde. El día y la hora
+         reconocidos viajan como texto canónico (p. ej. «domingo 10:00
+         a. m.») a la hoja, a la tarjeta y a reagendar. */
+      var AVISO_SIN_DIA = "Escriba el día y hora de su reunión para activar el calendario.";
+      function sinAcentos(v) {
+        return String(v || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+      }
+      function reconocerHorario(txt) {
+        var original = String(txt || "").trim();
+        if (!original) return { ok: false, tipo: "vacio", aviso: AVISO_SIN_DIA };
+        var t = " " + sinAcentos(original).replace(/[^a-z0-9:]+/g, " ").replace(/\s+/g, " ") + " ";
+        var nombres = [["domingo", 0], ["lunes", 1], ["martes", 2], ["miercoles", 3],
+          ["jueves", 4], ["viernes", 5], ["sabado", 6]];
+        var dias = [];
+        nombres.forEach(function (n) {
+          if (new RegExp("\\b" + n[0] + "s?\\b").test(t)) dias.push(n[1]);
+        });
+        if (dias.length !== 1) {
+          return { ok: false, tipo: "dia",
+            aviso: "No se entendió el día de su reunión. Corríjalo, por ejemplo: «domingos a las 10:00 de la mañana» o «sábados a las 6:00 de la tarde»." };
+        }
+        var dia = dias[0];
+        // Hora: con minutos o sin ellos, con a. m./p. m., mañana/tarde/
+        // noche, o en formato de 24 horas (18:00). El número del día de
+        // la semana no existe en el texto, así que el primer número es
+        // la hora.
+        var m = t.match(/(\d{1,2})(?:\s*:\s*(\d{2}))?\s*(a m|am|p m|pm|de la manana|de la tarde|de la noche|hrs|hr|horas|hora)?\b/);
+        if (!m) {
+          return { ok: false, tipo: "hora", dia: dia,
+            aviso: "Falta la hora de su reunión. Escríbala, por ejemplo: «" + DIAS_NOM[dia] + " 10:00 a. m.»." };
+        }
+        var hora = parseInt(m[1], 10);
+        var minuto = m[2] ? parseInt(m[2], 10) : 0;
+        var sufijo = m[3] || "";
+        var esManana = sufijo === "a m" || sufijo === "am" || sufijo === "de la manana";
+        var esTarde = sufijo === "p m" || sufijo === "pm" || sufijo === "de la tarde" || sufijo === "de la noche";
+        if (minuto > 59 || hora > 23 || ((esManana || esTarde) && (hora < 1 || hora > 12))) {
+          return { ok: false, tipo: "hora", dia: dia,
+            aviso: "No se entendió la hora de su reunión. Corríjala, por ejemplo: «10:00 a. m.» o «18:00»." };
+        }
+        var hora24 = hora;
+        if (esManana) hora24 = hora % 12;
+        else if (esTarde) hora24 = (hora % 12) + 12;
+        var hora12 = hora24 % 12; if (hora12 === 0) hora12 = 12;
+        var textoHora = hora12 + ":" + (minuto < 10 ? "0" : "") + minuto +
+          (hora24 < 12 ? " a. m." : " p. m.");
+        return { ok: true, dia: dia, hora24: hora24, minuto: minuto,
+          textoHora: textoHora,
+          canonico: DIAS_NOM[dia] + " " + textoHora,
+          aviso: "Día de reunión: " + DIAS_NOM[dia] + " " + textoHora +
+            " El calendario solo activa los " +
+            ["domingos", "lunes", "martes", "miércoles", "jueves", "viernes", "sábados"][dia] + "." };
+      }
+      var horarioReconocido = reconocerHorario(
+        document.getElementById("horarioSuReunion").value);
+      // Aplica el texto actual: actualiza el aviso y, si el día válido
+      // cambió, quita las fechas elegidas que ya no caen en ese día y
+      // avisa cuáles se quitaron. Con texto incompleto no se borra nada,
+      // pero el calendario queda bloqueado y el envío no pasa.
+      var avisoQuitadas = null; // {dia, texto} del último cambio de día
+      function aplicarHorario() {
+        var antes = horarioReconocido;
+        horarioReconocido = reconocerHorario(
+          document.getElementById("horarioSuReunion").value);
+        var aviso = document.getElementById("horarioAviso");
+        var quitadas = [];
+        if (horarioReconocido.ok && antes.ok && antes.dia !== horarioReconocido.dia) {
+          ORADORES.forEach(function (o) {
+            var cambio = false;
+            listaClaves(o.id).forEach(function (c) {
+              var a = Math.floor(c / 10000);
+              var mes = Math.floor((c % 10000) / 100) - 1;
+              var d = c % 100;
+              if (new Date(a, mes, d).getDay() !== horarioReconocido.dia) {
+                delete fechasSel[o.id][c];
+                quitadas.push(fechaLargaTxt(a, mes, d) + " (" + o.nombre + ")");
+                cambio = true;
+              }
+            });
+            if (cambio) sincronizarFecha(o.id);
+          });
+        }
+        if (quitadas.length)
+          avisoQuitadas = { dia: horarioReconocido.dia,
+            texto: " Se quitaron las fechas que ya no caen en ese día: " + quitadas.join(", ") + "." };
+        else if (!horarioReconocido.ok || (avisoQuitadas && avisoQuitadas.dia !== horarioReconocido.dia))
+          avisoQuitadas = null;
+        if (aviso) {
+          aviso.textContent = horarioReconocido.aviso +
+            (avisoQuitadas ? avisoQuitadas.texto : "");
+        }
+        if (typeof calOrador !== "undefined" && calOrador && calModal && !calModal.hidden)
+          pintarCalendario();
+        return horarioReconocido;
+      }
 
       // Fechas ya asignadas a cada orador (clave AAAAMMDD), para bloquearlas
       // en su calendario. Se intenta leer en vivo el data.json público del
@@ -875,7 +978,7 @@
           (function (dia) {
             var fecha = new Date(calAnio, calMes, dia);
             var sem = fecha.getDay();
-            var esFds = sem === 0 || sem === 6; // solo sábado y domingo
+            var esFds = horarioReconocido.ok && sem === horarioReconocido.dia; // solo el día de reunión
             var clave = claveFecha(calAnio, calMes, dia);
             var mesClave = calAnio * 100 + (calMes + 1);
             var exacta = !!(fechasOcupadas[calOrador] && fechasOcupadas[calOrador][clave]);
@@ -885,7 +988,7 @@
             // puede pasar de dos (la elegida se puede desmarcar).
             var mesLleno = ocupadasEnMes(calOrador, mesClave) >= 2;
             var sinCupo = !elegido && ocupadasEnMes(calOrador, mesClave) + elegidasEnMes(calOrador, mesClave) >= 2;
-            var ocupada = exacta || mesLleno || sinCupo;
+            var ocupada = esFds && (exacta || mesLleno || sinCupo);
             var tocable = esFds && !ocupada && fecha >= hoy;
             if (elegido && esFds && fecha >= hoy) tocable = true; // desmarcar siempre se puede
             var b = document.createElement("button");
@@ -901,11 +1004,13 @@
           })(d);
         }
         var mesMostradoLleno = ocupadasEnMes(calOrador, calAnio * 100 + (calMes + 1)) >= 2;
-        calElegidas.textContent = mesMostradoLleno
-          ? "Ese mes ya tiene dos salidas de este orador, por eso ninguna fecha se puede elegir. Pase a otro mes con las flechas."
-          : fechasTexto[calOrador]
-            ? "Elegidas: " + fechasTexto[calOrador] + "."
-            : "Toque un sábado o domingo disponible. Las fechas tachadas ya están asignadas a este orador o ese mes ya tiene dos salidas.";
+        calElegidas.textContent = !horarioReconocido.ok
+          ? horarioReconocido.aviso
+          : mesMostradoLleno
+            ? "Ese mes ya tiene dos salidas de este orador, por eso ninguna fecha se puede elegir. Pase a otro mes con las flechas."
+            : fechasTexto[calOrador]
+              ? "Elegidas: " + fechasTexto[calOrador] + "."
+              : "Toque un " + DIAS_NOM[horarioReconocido.dia] + " disponible. Las fechas tachadas ya están asignadas a este orador o ese mes ya tiene dos salidas.";
       }
 
       // Un solo handler delegado en la rejilla: si el calendario se
@@ -924,7 +1029,7 @@
         var fecha = new Date(a, m, d);
         var hoy = new Date(); hoy.setHours(0, 0, 0, 0);
         var sem = fecha.getDay();
-        if (sem !== 0 && sem !== 6) return; // solo sábado y domingo
+        if (!horarioReconocido.ok || sem !== horarioReconocido.dia) return; // solo el día de reunión
         if (fecha < hoy) return;
         if (fechasSel[calOrador][clave]) {
           delete fechasSel[calOrador][clave]; // desmarcar siempre se puede
@@ -939,6 +1044,7 @@
       });
 
       function abrirCalendario(id) {
+        aplicarHorario();
         calOrador = id;
         var o = null;
         ORADORES.forEach(function (x) { if (x.id === id) o = x; });
@@ -1054,7 +1160,12 @@
 
       /* ---------- Enviar ---------- */
       document.getElementById("cong").addEventListener("input", function () { this.classList.remove("falta"); });
-      document.getElementById("horarioSuReunion").addEventListener("input", function () { this.classList.remove("falta"); });
+      document.getElementById("horarioSuReunion").addEventListener("input", function () {
+        this.classList.remove("falta");
+        aplicarHorario();
+      });
+      document.getElementById("horarioSuReunion").addEventListener("change", aplicarHorario);
+      aplicarHorario(); // estado inicial (incluye horario que llega en la liga de reagendar)
       document.getElementById("ubicacionCong").addEventListener("input", function () { this.classList.remove("falta"); actualizarBotonMaps(); });
       // El botón de Maps abre lo que haya en el campo: si es liga de
       // Maps, la liga tal cual; si es dirección escrita, la búsqueda
@@ -1102,7 +1213,7 @@
       var SLUG_CARRUSEL = { lucio: "lucio-antonio-cenobio", ezequiel: "ezequiel-quiroz",
         daniel: "daniel-morales", alejandro: "alejandro-martinez", edgar: "edgar-lopez" };
       function ligaCarrusel(o) {
-        return "https://mis-negocios.github.io/salidas-nueva/carrusel/?orador=" + SLUG_CARRUSEL[o.id] + "&v=whatsapp-20261206";
+        return "https://mis-negocios.github.io/salidas-nueva/carrusel/?orador=" + SLUG_CARRUSEL[o.id] + "&v=dia-reunion-20261206";
       }
       // Enlace wa.me al orador con su tarjeta ya escrita, para que
       // Raymundo solo lo toque y se abra el WhatsApp de ese orador.
@@ -1194,7 +1305,9 @@
         var faltan = [];
         var primerIncompleto = null;
         if (!cong) faltan.push("el nombre de su congregación");
-        if (!horarioTxt) faltan.push("el día y hora de su reunión");
+        var horarioRec = aplicarHorario();
+        if (!horarioRec.ok) faltan.push(horarioRec.aviso);
+        else horarioTxt = horarioRec.canonico; // día y hora reconocidos viajan a la hoja
         if (!ubicacionTxt) faltan.push("la ubicación de su congregación");
         // Para enviar basta al menos un orador completo (con su discurso y
         // su fecha elegida en el calendario). Se puede enviar con uno, dos, tres o todos: los
@@ -1227,12 +1340,29 @@
             faltan.push("al menos un orador con su discurso y su fecha elegida");
           }
         }
+        // Verificación final antes de guardar: cada fecha elegida debe
+        // caer en el día de reunión reconocido. Si alguna no coincide,
+        // no se guarda nada.
+        if (horarioRec.ok) {
+          elegidos.forEach(function (e) {
+            listaClaves(e.o.id).forEach(function (c) {
+              var a = Math.floor(c / 10000);
+              var mes = Math.floor((c % 10000) / 100) - 1;
+              var d = c % 100;
+              if (new Date(a, mes, d).getDay() !== horarioRec.dia)
+                faltan.push("la fecha " + fechaLargaTxt(a, mes, d) + " de " + e.o.nombre +
+                  " no cae en " + DIAS_NOM[horarioRec.dia] + ", el día de su reunión");
+            });
+          });
+        }
         congInput.classList.toggle("falta", !cong);
-        horarioInput.classList.toggle("falta", !horarioTxt);
+        horarioInput.classList.toggle("falta", !horarioRec.ok);
         ubicacionInput.classList.toggle("falta", !ubicacionTxt);
         if (faltan.length) {
           aviso.className = "aviso error";
-          aviso.textContent = "Falta: " + faltan.join(", ") + ".";
+          aviso.textContent = !horarioRec.ok && faltan.length === 1
+            ? faltan[0]
+            : "Falta: " + faltan.join(", ") + ".";
           var destino = primerIncompleto
             ? document.getElementById("card-" + primerIncompleto.id)
             : aviso;
