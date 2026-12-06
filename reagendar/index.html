@@ -1059,14 +1059,24 @@
       // El botón de Maps abre lo que haya en el campo: si es liga de
       // Maps, la liga tal cual; si es dirección escrita, la búsqueda
       // de esa dirección completa. Sin nada, abre Maps para buscar.
+      // Ubicación canónica: si pegan una liga (de Maps o cualquier
+      // enlace), esa liga tal cual; si escriben la dirección, la
+      // búsqueda de ESA dirección en Google Maps. Es la misma liga
+      // que viaja al Cerebro y la que abre el botón de la tarjeta.
+      function ligaUbicacion(v) {
+        v = String(v || "").trim();
+        if (!v) return "";
+        var liga = v.match(/https?:\/\/[^\s<>"]+/i);
+        if (liga) return liga[0].replace(/[).,;]+$/, "");
+        return "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(v);
+      }
       function actualizarBotonMaps() {
         var btn = document.querySelector(".btn-maps");
         if (!btn) return;
         var v = document.getElementById("ubicacionCong").value.trim();
-        var liga = v.match(/https:\/\/(?:maps\.app\.goo\.gl\/|(?:www\.)?google\.com(?:\.mx)?\/maps\/|maps\.google\.com\/|goo\.gl\/maps\/)[^\s<>"]+/i);
-        btn.href = liga ? liga[0]
-          : v ? "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(v)
-          : "https://www.google.com/maps";
+        btn.href = v ? ligaUbicacion(v) : "https://www.google.com/maps";
+        btn.textContent = v ? "Ver ubicación en Google Maps"
+          : "Abrir Google Maps para buscar la ubicación";
       }
       actualizarBotonMaps();
 
@@ -1081,7 +1091,7 @@
       var SLUG_CARRUSEL = { lucio: "lucio-antonio-cenobio", ezequiel: "ezequiel-quiroz",
         daniel: "daniel-morales", alejandro: "alejandro-martinez", edgar: "edgar-lopez" };
       function ligaCarrusel(o) {
-        return "https://mis-negocios.github.io/salidas-nueva/carrusel/?orador=" + SLUG_CARRUSEL[o.id];
+        return "https://mis-negocios.github.io/salidas-nueva/carrusel/?orador=" + SLUG_CARRUSEL[o.id] + "&v=ubicacion-20261206";
       }
       // Enlace wa.me al orador con su tarjeta ya escrita, para que
       // Raymundo solo lo toque y se abra el WhatsApp de ese orador.
@@ -1106,7 +1116,7 @@
           "Congregación: " + cong,
           "Horario de su reunión: " + horarioTxt,
           "Hora: " + horarioTxt,
-          "Ubicación: " + ubicacionTxt,
+          "Ubicación: " + (/https?:\/\//i.test(ubicacionTxt) ? ubicacionTxt : ubicacionTxt + " " + ligaUbicacion(ubicacionTxt)),
           "Orador: " + env.o.nombre,
           "Discurso: N.º " + env.d.n + " — " + env.d.t,
           "Fecha: " + env.fecha

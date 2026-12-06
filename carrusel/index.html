@@ -163,14 +163,16 @@ function collect(sheets){
  const id=v=>v.match(/^(?:(?:bosquejo|no\.?)\s*)*(\d+)(?:\.0)?$/i)?.[1]||'';const num=id(val(4))||id(val(3));
  let title=/https?:|contacto:|^(julio|enero|febrero|marzo|abril|mayo|junio|agosto|septiembre|octubre|noviembre|diciembre)$/i.test(titleValue)?'':titleValue;
  if(!title&&num)title=TITULOS[num]||'';
- result.push({map:mapFor(val(3),val(2)),location:val(3),speaker,day:d,month:m,year:y,hour:hour.replace(/^(\d+:\d\d):00$/,'$1'),place:val(2),number:num,title,confirmed})
+ result.push({map:mapFor(val(3),val(2)),location:val(3),speaker,day:d,month:m,year:y,hour:hour.replace(/^(\d+:\d\d):00$/,'$1'),place:val(2).replace(/^[,;\s]+/,''),number:num,title,confirmed})
  }});
  return result.sort((a,b)=>a.year-b.year||a.month-b.month||a.day-b.day)
 }
 
 function mapFor(location,place){
- const direct=location.match(/https:\/\/(?:maps\.app\.goo\.gl\/|(?:www\.)?google\.com(?:\.mx)?\/maps\/|maps\.google\.com\/|goo\.gl\/maps\/)[^\s<>"]+/i);
- if(direct)return {url:direct[0],exact:true};
+ // Cualquier liga pegada (Maps en cualquier forma, hub.jw.org, etc.)
+ // se abre tal cual; la dirección escrita se busca completa.
+ const direct=location.match(/https?:\/\/[^\s<>"]+/i);
+ if(direct)return {url:direct[0].replace(/[).,;]+$/,''),exact:true};
  const coords=location.match(/(?:^|\s)(-?\d{1,2}\.\d{4,})\s*[, ]\s*(-?\d{1,3}\.\d{4,})(?:\s|$)/);
  // Dirección escrita: buscar ESA dirección completa en Maps (antes se
  // ignoraba y se buscaba solo 'Salón del Reino <congregación>').
@@ -372,8 +374,8 @@ function fechaLarga(card){
   return card.day+' de '+months[card.month-1]+' de '+card.year;
 }
 function ubicacionTexto(card){
-  // Liga exacta de Maps si la hay; si no, la ubicación cruda de la hoja.
-  if(card.map&&card.map.exact&&card.map.url)return card.map.url;
+  // La ubicación cruda de la hoja, igual que la guardó el formulario
+  // (dirección + liga, o liga sola). Nunca la búsqueda inventada.
   return card.location||'';
 }
 function textoSalida(card){
@@ -386,10 +388,10 @@ function textoSalida(card){
     +'\nDiscurso: N.º '+(card.number||'')+' — '+(card.title||'');
 }
 function enlaceReagendar(card){
-  const ubicacion=card.location||(card.map&&card.map.url)||'';
+  const ubicacion=card.location||'';
   const mes=card.year+'-'+String(card.month).padStart(2,'0');
-  return 'https://mis-negocios.github.io/salidas-nueva/reagendar/'
-    +'?solo='+encodeURIComponent(slugify(card.speaker))
+  return 'https://mis-negocios.github.io/salidas-nueva/reagendar/?v=ubicacion-20261206'
+    +'&solo='+encodeURIComponent(slugify(card.speaker))
     +'&cong='+encodeURIComponent(card.place||'')
     +'&horario='+encodeURIComponent(card.hour||'')
     +'&ubicacion='+encodeURIComponent(ubicacion)
@@ -446,6 +448,14 @@ async function responder(btn,card){
   const fallo=()=>{
     if(msg)msg.textContent='No se pudo registrar. Por favor avísale a Raymundo por WhatsApp.';
     botones.forEach(b=>b.disabled=false);
+    // Aunque el Cerebro rechace, el aviso a Raymundo queda preparado:
+    // si es cancelar, con «¿Me ayudas a reagendarla?» y su enlace.
+    const aviso=document.createElement('a');
+    aviso.className='resp-wa';
+    aviso.href='https://wa.me/525632082782?text='+encodeURIComponent(accion==='confirmar'?mensajeConfirmacionParaRaymundo(card):mensajeParaRaymundo(card));
+    aviso.target='_blank';aviso.rel='noopener noreferrer';
+    aviso.textContent=accion==='confirmar'?'Avisar a Raymundo':'Avisar a Raymundo para reagendar';
+    caja.append(aviso);
   };
   try{
     let o=await enviarCerebro(accion,texto);
@@ -473,7 +483,7 @@ async function responder(btn,card){
         aviso.href='https://wa.me/525632082782?text='+encodeURIComponent(mensajeParaRaymundo(card));
         aviso.target='_blank';
         aviso.rel='noopener noreferrer';
-        aviso.textContent='Avisar a Raymundo';
+        aviso.textContent='Avisar a Raymundo para reagendar';
         caja.append(aviso);
       }
     }else{
