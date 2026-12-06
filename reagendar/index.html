@@ -1067,8 +1067,19 @@
         v = String(v || "").trim();
         if (!v) return "";
         var liga = v.match(/https?:\/\/[^\s<>"]+/i);
-        if (liga) return liga[0].replace(/[).,;]+$/, "");
+        if (liga) return liga[0].replace(/[).,;!?\]}]+$/, "");
+        var sinEsquema = v.match(/(?:maps\.app\.goo\.gl|share\.google|goo\.gl\/maps|maps\.google\.[a-z.]+|(?:www\.)?google\.[a-z.]+\/maps)[^\s<>"]*/i);
+        if (sinEsquema) return "https://" + sinEsquema[0].replace(/[).,;!?\]}]+$/, "");
         return "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(v);
+      }
+      function ubicacionParaHoja(v) {
+        v = String(v || "").trim();
+        if (!v) return "";
+        var liga = ligaUbicacion(v);
+        if (!/\s/.test(v) && liga !== v) return liga;
+        if (v.indexOf(liga) !== -1 || /^https?:\/\//i.test(v))
+          return v.replace(/[).,;!?\]}]+$/, "");
+        return v + " " + liga;
       }
       function actualizarBotonMaps() {
         var btn = document.querySelector(".btn-maps");
@@ -1091,7 +1102,7 @@
       var SLUG_CARRUSEL = { lucio: "lucio-antonio-cenobio", ezequiel: "ezequiel-quiroz",
         daniel: "daniel-morales", alejandro: "alejandro-martinez", edgar: "edgar-lopez" };
       function ligaCarrusel(o) {
-        return "https://mis-negocios.github.io/salidas-nueva/carrusel/?orador=" + SLUG_CARRUSEL[o.id] + "&v=ubicacion-20261206";
+        return "https://mis-negocios.github.io/salidas-nueva/carrusel/?orador=" + SLUG_CARRUSEL[o.id] + "&v=ubicacion2-20261206";
       }
       // Enlace wa.me al orador con su tarjeta ya escrita, para que
       // Raymundo solo lo toque y se abra el WhatsApp de ese orador.
@@ -1102,6 +1113,7 @@
           "Hola hermano y amigo, la congregación " + cong +
             " te invita cordialmente a discursar. " +
             "Abre el enlace para ver los detalles y confirmar.",
+          "Ubicación: " + ligaUbicacion(ubicacionTxt),
           ligaCarrusel(e.o)
         ].join("\n");
         return "https://wa.me/52" + e.o.tel + "?text=" + encodeURIComponent(texto);
@@ -1116,7 +1128,7 @@
           "Congregación: " + cong,
           "Horario de su reunión: " + horarioTxt,
           "Hora: " + horarioTxt,
-          "Ubicación: " + (/https?:\/\//i.test(ubicacionTxt) ? ubicacionTxt : ubicacionTxt + " " + ligaUbicacion(ubicacionTxt)),
+          "Ubicación: " + ubicacionParaHoja(ubicacionTxt),
           "Orador: " + env.o.nombre,
           "Discurso: N.º " + env.d.n + " — " + env.d.t,
           "Fecha: " + env.fecha

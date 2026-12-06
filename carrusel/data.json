@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-06T19:45:25.926366Z",
+ "generated_at": "2026-12-06T21:22:59.376900Z",
  "source": "Hoja Salidas 1rqSbxJXl6Fbuw9mo6aFr_pJLFzw48cJdBvVoCJrHH-I (solo lectura)",
  "tabs": [
   {
@@ -9,7 +9,7 @@
    "cards": [
     {
      "map": {
-      "url": "https://www.google.com/maps/search/?api=1&query=Sal%C3%B3n%20del%20Reino%20Portales%20Estado%20de%20M%C3%A9xico",
+      "url": "",
       "exact": false
      },
      "speaker": "Ezequiel Quiroz",
@@ -20,11 +20,12 @@
      "place": "Portales",
      "number": "174",
      "title": "¿Quién será digno de entrar en el nuevo mundo de Dios?",
+     "location": "",
      "confirmed": false
     },
     {
      "map": {
-      "url": "https://www.google.com/maps/search/?api=1&query=Sal%C3%B3n%20del%20Reino%20Las%20llanuras%20Estado%20de%20M%C3%A9xico",
+      "url": "",
       "exact": false
      },
      "speaker": "Ezequiel Quiroz",
@@ -35,11 +36,12 @@
      "place": "Cong. Las llanuras",
      "number": "30",
      "title": "Cómo mejorar la comunicación en la familia",
+     "location": "",
      "confirmed": false
     },
     {
      "map": {
-      "url": "https://www.google.com/maps/search/?api=1&query=Sal%C3%B3n%20del%20Reino%20Bugambilias%20Estado%20de%20M%C3%A9xico",
+      "url": "",
       "exact": false
      },
      "speaker": "Ezequiel Quiroz",
@@ -50,6 +52,7 @@
      "place": "C.Bugambilias",
      "number": "174",
      "title": "¿Quién será digno de entrar en el nuevo mundo de Dios?",
+     "location": "",
      "confirmed": false
     },
     {
@@ -65,11 +68,12 @@
      "place": "C. Rinconada Coac.",
      "number": "103",
      "title": "Cómo ser verdaderamente felices",
+     "location": "https://maps.app.goo.gl/khxbqnkpYSjceQUG7?g_st=ac",
      "confirmed": false
     },
     {
      "map": {
-      "url": "https://www.google.com/maps/search/?api=1&query=Sal%C3%B3n%20del%20Reino%20Izcalli%20Estado%20de%20M%C3%A9xico",
+      "url": "",
       "exact": false
      },
      "speaker": "Ezequiel Quiroz",
@@ -80,6 +84,7 @@
      "place": "Cong. Izcalli",
      "number": "30",
      "title": "Cómo mejorar la comunicación en la familia",
+     "location": "",
      "confirmed": false
     },
     {
@@ -95,11 +100,12 @@
      "place": "Cong. unidad Morelos",
      "number": "50",
      "title": "Cómo tomar buenas decisiones",
+     "location": "https://maps.app.goo.gl/dZBJwz7vNpBgMw2T6?g_st=ac",
      "confirmed": false
     },
     {
      "map": {
-      "url": "https://www.google.com/maps/search/?api=1&query=Sal%C3%B3n%20del%20Reino%20Bugambilias%20Coacalco%20Estado%20de%20M%C3%A9xico",
+      "url": "",
       "exact": false
      },
      "speaker": "Ezequiel Quiroz",
@@ -110,11 +116,12 @@
      "place": "Bugambilias Coacalco",
      "number": "90",
      "title": "Esfuércese por conseguir la vida que realmente es vida",
+     "location": "",
      "confirmed": false
     },
     {
      "map": {
-      "url": "https://www.google.com/maps/search/?api=1&query=https%3A%2F%2Fhub.jw.org%2Fmeetings%2Fgoto%2Fentry-point%2Fmeetings%3Fscope_kind%3Dlocation%26scope_id%3Ddf583d83-6182-5df6-910c-34855780a15b%26eventId%3D7fccf0b7-cec0-43f2-b423-53609476a020",
+      "url": "https://hub.jw.org/meetings/goto/entry-point/meetings?scope_kind=location&scope_id=df583d83-6182-5df6-910c-34855780a15b&eventId=7fccf0b7-cec0-43f2-b423-53609476a020",
       "exact": true
      },
      "speaker": "Ezequiel Quiroz",
@@ -125,11 +132,12 @@
      "place": "IMMEX",
      "number": "26",
      "title": "Le importamos a Dios?",
+     "location": "https://hub.jw.org/meetings/goto/entry-point/meetings?scope_kind=location&scope_id=df583d83-6182-5df6-910c-34855780a15b&eventId=7fccf0b7-cec0-43f2-b423-53609476a020",
      "confirmed": false
     },
     {
      "map": {
-      "url": "https://www.google.com/maps/search/?api=1&query=https%3A%2F%2Fhub.jw.org%2Fmeetings%2Fgoto%2Fentry-point%2Fmeetings%3Fscope_kind%3Dlocation%26scope_id%3Ddf583d83-6182-5df6-910c-34855780a15b%26eventId%3D7fccf0b7-cec0-43f2-b423-53609476a020",
+      "url": "https://hub.jw.org/meetings/goto/entry-point/meetings?scope_kind=location&scope_id=df583d83-6182-5df6-910c-34855780a15b&eventId=7fccf0b7-cec0-43f2-b423-53609476a020",
       "exact": true
      },
      "speaker": "Ezequiel Quiroz",
@@ -140,6 +148,7 @@
      "place": "C. IMMEX",
      "number": "58",
      "title": "¿Quiénes son los verdaderos discípulos de Cristo?",
+     "location": "https://hub.jw.org/meetings/goto/entry-point/meetings?scope_kind=location&scope_id=df583d83-6182-5df6-910c-34855780a15b&eventId=7fccf0b7-cec0-43f2-b423-53609476a020",
      "confirmed": false
     },
     {
@@ -155,6 +164,7 @@
      "place": "Cong. bugambilias Ecatepec",
      "number": "143",
      "title": "Confiemos en el Dios de todo consuelo",
+     "location": "https://maps.app.goo.gl/Cs6WW3CR5Lyn88kD9?g_st=aw",
      "confirmed": false
     },
     {
@@ -170,6 +180,7 @@
      "place": "Ejidos Ecatepec",
      "number": "174",
      "title": "¿Quién será digno de entrar en el nuevo mundo de Dios?",
+     "location": "Ejidos-Ecatepec, Méx.",
      "confirmed": false
     },
     {
@@ -185,6 +196,7 @@
      "place": "Magnolias San Pablo",
      "number": "174",
      "title": "¿Quién será digno de entrar en el nuevo mundo de Dios?",
+     "location": "https://www.google.com/maps/search/?api=1&query=19.658574,-99.079072",
      "confirmed": false
     }
    ]
@@ -196,7 +208,7 @@
    "cards": [
     {
      "map": {
-      "url": "https://www.google.com/maps/search/?api=1&query=Sal%C3%B3n%20del%20Reino%20El%20faro%20Estado%20de%20M%C3%A9xico",
+      "url": "",
       "exact": false
      },
      "speaker": "Lucio Antonio Cenobio",
@@ -207,11 +219,12 @@
      "place": "El faro",
      "number": "107",
      "title": "Eduquemos nuestra conciencia y nos irá bien",
+     "location": "",
      "confirmed": false
     },
     {
      "map": {
-      "url": "https://www.google.com/maps/search/?api=1&query=Sal%C3%B3n%20del%20Reino%20Portales%20Estado%20de%20M%C3%A9xico",
+      "url": "",
       "exact": false
      },
      "speaker": "Lucio Antonio Cenobio",
@@ -222,11 +235,12 @@
      "place": "Portales",
      "number": "",
      "title": "",
+     "location": "",
      "confirmed": false
     },
     {
      "map": {
-      "url": "https://www.google.com/maps/search/?api=1&query=Sal%C3%B3n%20del%20Reino%20Las%20llanuras%20Estado%20de%20M%C3%A9xico",
+      "url": "",
       "exact": false
      },
      "speaker": "Lucio Antonio Cenobio",
@@ -237,6 +251,7 @@
      "place": "Cong. Las llanuras",
      "number": "76",
      "title": "¿Pueden los principios bíblicos ayudarnos a afrontar los problemas de nuestro tiempo?",
+     "location": "",
      "confirmed": false
     },
     {
@@ -252,6 +267,7 @@
      "place": "C. Rinconada Coac.",
      "number": "46",
      "title": "Mantengamos nuestra confianza fuerte hasta el fin",
+     "location": "https://maps.app.goo.gl/MW6ZR3Eu9igaigQA9?g_st=ipc",
      "confirmed": false
     },
     {
@@ -267,6 +283,7 @@
      "place": "Cong. Unidad Morelos",
      "number": "107",
      "title": "Eduquemos nuestra conciencia y nos irá bien",
+     "location": "https://maps.app.goo.gl/dZBJwz7vNpBgMw2T6?g_st=ac",
      "confirmed": false
     },
     {
@@ -282,11 +299,12 @@
      "place": "C bugambilias",
      "number": "159",
      "title": "Cómo encontrar seguridad en un mundo peligroso",
+     "location": "https://maps.app.goo.gl/qaYT66XZidkaE6348?g_st=ac",
      "confirmed": false
     },
     {
      "map": {
-      "url": "https://www.google.com/maps/search/?api=1&query=https%3A%2F%2Fhub.jw.org%2Fmeetings%2Fgoto%2Fentry-point%2Fmeetings%3Fscope_kind%3Dlocation%26scope_id%3Ddf583d83-6182-5df6-910c-34855780a15b%26eventId%3D7fccf0b7-cec0-43f2-b423-53609476a020",
+      "url": "https://hub.jw.org/meetings/goto/entry-point/meetings?scope_kind=location&scope_id=df583d83-6182-5df6-910c-34855780a15b&eventId=7fccf0b7-cec0-43f2-b423-53609476a020",
       "exact": true
      },
      "speaker": "Lucio Antonio Cenobio",
@@ -297,6 +315,7 @@
      "place": "C. IMMEX",
      "number": "58",
      "title": "¿Quiénes son los verdaderos discípulos de Cristo?",
+     "location": "https://hub.jw.org/meetings/goto/entry-point/meetings?scope_kind=location&scope_id=df583d83-6182-5df6-910c-34855780a15b&eventId=7fccf0b7-cec0-43f2-b423-53609476a020",
      "confirmed": false
     },
     {
@@ -312,6 +331,7 @@
      "place": "C bugambilias Ecatepec",
      "number": "107",
      "title": "Eduquemos nuestra conciencia, y nos irá bien",
+     "location": "https://maps.app.goo.gl/Cs6WW3CR5Lyn88kD9?g_st=aw",
      "confirmed": false
     },
     {
@@ -327,6 +347,7 @@
      "place": "Magnolias San Pablo",
      "number": "107",
      "title": "Eduquemos nuestra conciencia, y nos irá bien",
+     "location": "https://www.google.com/maps/search/?api=1&query=19.658574,-99.079072",
      "confirmed": true
     },
     {
@@ -342,6 +363,7 @@
      "place": "Ejidos Ecatepec",
      "number": "23",
      "title": "La vida tiene propósito",
+     "location": "Ejidos-Ecatepec, Méx.",
      "confirmed": false
     }
    ]
@@ -353,7 +375,7 @@
    "cards": [
     {
      "map": {
-      "url": "https://www.google.com/maps/search/?api=1&query=Sal%C3%B3n%20del%20Reino%20Portales%20Estado%20de%20M%C3%A9xico",
+      "url": "",
       "exact": false
      },
      "speaker": "Daniel Morales",
@@ -364,11 +386,12 @@
      "place": "Portales",
      "number": "169",
      "title": "¿Por qué debemos guiarnos por la Biblia?",
+     "location": "",
      "confirmed": false
     },
     {
      "map": {
-      "url": "https://www.google.com/maps/search/?api=1&query=Sal%C3%B3n%20del%20Reino%20Las%20llanuras%20Estado%20de%20M%C3%A9xico",
+      "url": "",
       "exact": false
      },
      "speaker": "Daniel Morales",
@@ -379,6 +402,7 @@
      "place": "Cong. Las llanuras",
      "number": "32",
      "title": "Cómo enfrentarse a las inquietudes de la vida",
+     "location": "",
      "confirmed": false
     },
     {
@@ -394,11 +418,12 @@
      "place": "Cong. Bugambilias",
      "number": "167",
      "title": "Actuemos con sabiduría en este mundo insensato",
+     "location": "https://maps.app.goo.gl/r84eSMQw5kTKts5b9?g_st=ac",
      "confirmed": false
     },
     {
      "map": {
-      "url": "https://www.google.com/maps/search/?api=1&query=https%3A%2F%2Fhub.jw.org%2Fmeetings%2Fgoto%2Fentry-point%2Fmeetings%3Fscope_kind%3Dlocation%26scope_id%3Db9767ea5-9589-5f50-ad82-4d60af56afb7%26eventId%3Dc350b7b1-dbc6-494f-9a72-5ba2c4402a65",
+      "url": "https://hub.jw.org/meetings/goto/entry-point/meetings?scope_kind=location&scope_id=b9767ea5-9589-5f50-ad82-4d60af56afb7&eventId=c350b7b1-dbc6-494f-9a72-5ba2c4402a65",
       "exact": true
      },
      "speaker": "Daniel Morales",
@@ -409,6 +434,7 @@
      "place": "Cong. Unidad Morelos",
      "number": "50",
      "title": "cómo tomar buenas decisiones",
+     "location": "https://hub.jw.org/meetings/goto/entry-point/meetings?scope_kind=location&scope_id=b9767ea5-9589-5f50-ad82-4d60af56afb7&eventId=c350b7b1-dbc6-494f-9a72-5ba2c4402a65",
      "confirmed": false
     },
     {
@@ -424,6 +450,7 @@
      "place": "Cong. bugambilias Ecatepec",
      "number": "169",
      "title": "¿Por qué debemos guiarnos por la Biblia?",
+     "location": "https://maps.app.goo.gl/Cs6WW3CR5Lyn88kD9?g_st=aw",
      "confirmed": false
     },
     {
@@ -439,6 +466,7 @@
      "place": "Magnolias San Pablo",
      "number": "91",
      "title": "La presencia y la gobernación del Mesías",
+     "location": "https://www.google.com/maps/search/?api=1&query=19.658574,-99.079072",
      "confirmed": true
     }
    ]
@@ -461,6 +489,7 @@
      "place": "Granjas san Pablo",
      "number": "10",
      "title": "Seamos honrados en todo",
+     "location": "https://maps.app.goo.gl/GcCuKyLeHGFS2Rm3A",
      "confirmed": false
     },
     {
@@ -476,6 +505,7 @@
      "place": "Immex",
      "number": "10",
      "title": "Seamos honrados en todo",
+     "location": "https://maps.app.goo.gl/itbU8MsNf11ZsQe98?g_st=ac",
      "confirmed": false
     }
    ]
@@ -498,6 +528,7 @@
      "place": "Granjas san Pablo",
      "number": "79",
      "title": "¿A quién prefiere como amigo?",
+     "location": "https://maps.app.goo.gl/GcCuKyLeHGFS2Rm3A",
      "confirmed": true
     }
    ]

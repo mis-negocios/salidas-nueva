@@ -88,7 +88,7 @@ function cardContent(a,photos){
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const weekday=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'][new Date(a.year,a.month-1,a.day).getDay()];
  const portrait=photos[a.speaker]?'<img alt="" src="'+photos[a.speaker]+'">':esc(a.speaker.split(' ').map(w=>w[0]).slice(0,2).join(''));
- return '<div class="crest"><div class="stamp">'+weekday+'<b>'+esc(a.day)+'</b>'+months[a.month-1].slice(0,3).toUpperCase()+'</div><div class="medal">'+portrait+'</div><div class="speaker">'+esc(a.speaker)+'</div><small>ORADOR</small></div><div class="details"><div class="tags"><span>DISCURSO PÚBLICO</span><span>Núm. '+esc(a.number||'—')+'</span></div><h2>'+esc(a.title||'Tema por confirmar')+'</h2><div class="row"><small>HORARIO</small>'+esc(a.hour)+'</div><div class="row"><small>CONGREGACIÓN</small>'+esc(a.place)+'</div><a class="mapbtn" target="_blank" rel="noopener noreferrer" href="'+esc(a.map.url)+'">'+(a.map.exact?'Ver ubicación en Google Maps':'Buscar congregación en Maps')+' ↗</a><div class="resp"><p class="resp-msg" role="status">'+(a.confirmed?'✓ Confirmado':'')+'</p><button type="button" class="resp-si" data-accion="confirmar">Sí puedo asistir</button><button type="button" class="resp-no" data-accion="cancelar">No puedo asistir</button></div></div>';
+ return '<div class="crest"><div class="stamp">'+weekday+'<b>'+esc(a.day)+'</b>'+months[a.month-1].slice(0,3).toUpperCase()+'</div><div class="medal">'+portrait+'</div><div class="speaker">'+esc(a.speaker)+'</div><small>ORADOR</small></div><div class="details"><div class="tags"><span>DISCURSO PÚBLICO</span><span>Núm. '+esc(a.number||'—')+'</span></div><h2>'+esc(a.title||'Tema por confirmar')+'</h2><div class="row"><small>HORARIO</small>'+esc(a.hour)+'</div><div class="row"><small>CONGREGACIÓN</small>'+esc(a.place)+'</div>'+(a.map&&a.map.url?'<a class="mapbtn" target="_blank" rel="noopener noreferrer" href="'+esc(a.map.url)+'">Ver ubicación en Google Maps ↗</a>':'')+'<div class="resp"><p class="resp-msg" role="status">'+(a.confirmed?'✓ Confirmado':'')+'</p><button type="button" class="resp-si" data-accion="confirmar">Sí puedo asistir</button><button type="button" class="resp-no" data-accion="cancelar">No puedo asistir</button></div></div>';
 }
 
 const rail=document.getElementById('rail');
@@ -171,14 +171,16 @@ function collect(sheets){
 function mapFor(location,place){
  // Cualquier liga pegada (Maps en cualquier forma, hub.jw.org, etc.)
  // se abre tal cual; la dirección escrita se busca completa.
+ // Ubicación vacía: sin botón y sin búsqueda inventada.
+ location=String(location||'').trim();
+ if(!location)return {url:'',exact:false};
  const direct=location.match(/https?:\/\/[^\s<>"]+/i);
- if(direct)return {url:direct[0].replace(/[).,;]+$/,''),exact:true};
+ if(direct)return {url:direct[0].replace(/[).,;!?\]}]+$/,''),exact:true};
+ const sinEsquema=location.match(/(?:maps\.app\.goo\.gl|share\.google|goo\.gl\/maps|maps\.google\.[a-z.]+|(?:www\.)?google\.[a-z.]+\/maps)[^\s<>"]*/i);
+ if(sinEsquema)return {url:'https://'+sinEsquema[0].replace(/[).,;!?\]}]+$/,''),exact:true};
  const coords=location.match(/(?:^|\s)(-?\d{1,2}\.\d{4,})\s*[, ]\s*(-?\d{1,3}\.\d{4,})(?:\s|$)/);
- // Dirección escrita: buscar ESA dirección completa en Maps (antes se
- // ignoraba y se buscaba solo 'Salón del Reino <congregación>').
- const direccion=location.trim();
- const query=coords?coords[1]+','+coords[2]:(direccion||'Salón del Reino '+place.replace(/^(?:cong\.?|c\.)\s*/i,'')+' Estado de México');
- return {url:'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(query),exact:Boolean(coords||direccion)};
+ const query=coords?coords[1]+','+coords[2]:location;
+ return {url:'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(query),exact:true};
 }
 
 function load(sheets){const selected=person.value;const next=sheets.map(s=>({name:s.name,cards:collect([s]),url:''}));if(!next.some(t=>names.some(n=>n.startsWith(t.name.trim()))))throw Error('Excel incorrecto');const serialize=list=>JSON.stringify(list.map(t=>[t.name,t.cards.map(c=>[c.speaker,c.year,c.month,c.day,c.hour,c.title,c.number,c.place,c.map.url,c.location||''])]));const changed=serialize(tabs)!==serialize(next);tabs.splice(0,tabs.length,...next);populate(selected);notice.textContent=(changed?'Cambios cargados':'Sin cambios en las tarjetas')+' · Excel leído a las '+new Date().toLocaleTimeString('es-MX');}
@@ -390,7 +392,7 @@ function textoSalida(card){
 function enlaceReagendar(card){
   const ubicacion=card.location||'';
   const mes=card.year+'-'+String(card.month).padStart(2,'0');
-  return 'https://mis-negocios.github.io/salidas-nueva/reagendar/?v=ubicacion-20261206'
+  return 'https://mis-negocios.github.io/salidas-nueva/reagendar/?v=ubicacion2-20261206'
     +'&solo='+encodeURIComponent(slugify(card.speaker))
     +'&cong='+encodeURIComponent(card.place||'')
     +'&horario='+encodeURIComponent(card.hour||'')
@@ -402,7 +404,8 @@ function mensajeConfirmacionParaRaymundo(card){
   const paraEncargado='Hermano, el hermano '+card.speaker
     +' confirma su visita el '+fechaLarga(card)
     +(card.hour?' a las '+card.hour:'')
-    +(card.number?', discurso '+card.number:'')+'.';
+    +(card.number?', discurso '+card.number:'')+'.'
+    +((card.map&&card.map.url)?'\nUbicación: '+card.map.url:'');
   return 'Hola Raymundo, soy '+card.speaker+'. Confirmo mi visita a '
     +(card.place||'')+' el '+fechaLarga(card)
     +(card.hour?' a las '+card.hour:'')
@@ -412,7 +415,8 @@ function mensajeConfirmacionParaRaymundo(card){
 function mensajeParaRaymundo(card){
   const paraEncargado='Hermano, el hermano '+card.speaker
     +' no podrá cubrir su visita en esta fecha ('+fechaLarga(card)+').'
-    +' ¿Me ayudas a reagendarla?\n'+enlaceReagendar(card);
+    +' ¿Me ayudas a reagendarla?\n'+enlaceReagendar(card)
+    +((card.map&&card.map.url)?'\nUbicación: '+card.map.url:'');
   return 'Hola Raymundo, soy '+card.speaker+'. No podré cubrir mi visita a '
     +(card.place||'')+' el '+fechaLarga(card)
     +'. La salida quedó cancelada en el carrusel.'
