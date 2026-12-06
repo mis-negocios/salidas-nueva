@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-06T05:16:24.280074Z",
+ "generated_at": "2026-12-06T17:30:08.054133Z",
  "source": "Hoja Salidas 1rqSbxJXl6Fbuw9mo6aFr_pJLFzw48cJdBvVoCJrHH-I (solo lectura)",
  "tabs": [
   {
@@ -450,6 +450,21 @@
    "cards": [
     {
      "map": {
+      "url": "https://maps.app.goo.gl/GcCuKyLeHGFS2Rm3A",
+      "exact": true
+     },
+     "speaker": "Alejandro Martínez",
+     "day": 5,
+     "month": 12,
+     "year": 2026,
+     "hour": "6:00 p m.",
+     "place": "Granjas san Pablo",
+     "number": "10",
+     "title": "Seamos honrados en todo",
+     "confirmed": false
+    },
+    {
+     "map": {
       "url": "https://maps.app.goo.gl/itbU8MsNf11ZsQe98?g_st=ac",
       "exact": true
      },
@@ -459,21 +474,6 @@
      "year": 2027,
      "hour": "Sábado, 18:00",
      "place": "Immex",
-     "number": "10",
-     "title": "Seamos honrados en todo",
-     "confirmed": false
-    },
-    {
-     "map": {
-      "url": "https://maps.app.goo.gl/GcCuKyLeHGFS2Rm3A",
-      "exact": true
-     },
-     "speaker": "Alejandro Martínez",
-     "day": 5,
-     "month": 12,
-     "year": 2027,
-     "hour": "6:00 p m.",
-     "place": "Granjas san Pablo",
      "number": "10",
      "title": "Seamos honrados en todo",
      "confirmed": false
@@ -491,8 +491,23 @@
       "exact": true
      },
      "speaker": "Edgar López",
-     "day": 20,
-     "month": 3,
+     "day": 12,
+     "month": 12,
+     "year": 2026,
+     "hour": "6:00 p m.",
+     "place": "Granjas san Pablo",
+     "number": "79",
+     "title": "¿A quién prefiere como amigo?",
+     "confirmed": false
+    },
+    {
+     "map": {
+      "url": "https://www.google.com/maps/search/?api=1&query=Sal%C3%B3n%20del%20Reino%20Granjas%20San%20Pablo%20Estado%20de%20M%C3%A9xico",
+      "exact": false
+     },
+     "speaker": "Edgar López",
+     "day": 2,
+     "month": 1,
      "year": 2027,
      "hour": "Sábado, 6:00 p. m.",
      "place": "Granjas San Pablo",
@@ -506,11 +521,11 @@
       "exact": true
      },
      "speaker": "Edgar López",
-     "day": 12,
-     "month": 12,
+     "day": 20,
+     "month": 3,
      "year": 2027,
-     "hour": "6:00 p m.",
-     "place": "Granjas san Pablo",
+     "hour": "Sábado, 6:00 p. m.",
+     "place": "Granjas San Pablo",
      "number": "79",
      "title": "¿A quién prefiere como amigo?",
      "confirmed": false
