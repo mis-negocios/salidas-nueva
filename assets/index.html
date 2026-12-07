@@ -33,6 +33,18 @@ const banner=document.getElementById('syncBanner');let bannerTimer;
 function signal(text){clearTimeout(bannerTimer);banner.textContent=text;bannerTimer=setTimeout(()=>banner.textContent='',6500)}
 new MutationObserver(()=>{if(notice.textContent)signal(notice.textContent)}).observe(notice,{childList:true,subtree:true,characterData:true});
 const monthKey=c=>c.year+'-'+c.month;
+/* Solo fechas posteriores a hoy (America/Mexico_City), por día
+   calendario y sin hora: hoy queda fuera, mañana entra. El filtro es
+   solo de presentación; tabs conserva los datos completos. */
+function hoyEnMexico(){
+ try{return new Intl.DateTimeFormat('en-CA',{timeZone:'America/Mexico_City',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())}
+ catch(e){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+}
+function esPosteriorAHoy(c,hoy){
+ const h=hoy||hoyEnMexico();
+ const f=c.year+'-'+String(c.month).padStart(2,'0')+'-'+String(c.day).padStart(2,'0');
+ return f>h;
+}
 function cardContent(a,photos){
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const weekday=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'][new Date(a.year,a.month-1,a.day).getDay()];
@@ -45,7 +57,7 @@ const wrap=i=>(i%records.length+records.length)%records.length;
 function renderRail(){
  stopMotion();position=0;
  rail.replaceChildren();
- if(!records.length){rail.textContent='Sin salidas registradas';share.disabled=true;return}
+ if(!records.length){rail.textContent='Sin salidas próximas';share.disabled=true;return}
  for(const delta of (records.length>1?[-1,1,0]:[0])){
  const page=document.createElement('article');page.className='still pos'+(delta+1);
  page.dataset.slot=delta;page.innerHTML=cardContent(records[wrap(index+delta)],portraits);
@@ -57,12 +69,11 @@ function renderRail(){
 function go(i){if(!records.length)return;index=wrap(i);renderRail();show()}
 monthsel.onchange=()=>go(records.findIndex(c=>monthKey(c)===monthsel.value));
 function selectTab(){
- const tab=tabs[person.selectedIndex];records=tab?.cards||[];
- const name=records[0]?.speaker||tab?.name.trim()||'';
+ const tab=tabs[person.selectedIndex];records=(tab?.cards||[]).filter(c=>esPosteriorAHoy(c));
+ const name=records[0]?.speaker||tab?.cards?.[0]?.speaker||tab?.name.trim()||'';
  const photo=portraits[name];avatar.style.backgroundImage=photo?'url('+photo+')':'';avatar.textContent=photo?'':name.split(' ').map(x=>x[0]).slice(0,2).join('');
  const seen=new Set();monthsel.replaceChildren();for(const c of records){const k=monthKey(c);if(!seen.has(k)){seen.add(k);monthsel.add(new Option(months[c.month-1]+' '+c.year,k))}}monthsel.hidden=!records.length;
- const today=new Date();today.setHours(0,0,0,0);
- index=Math.max(0,records.findIndex(c=>new Date(c.year,c.month-1,c.day)>=today));renderRail();show();requestAnimationFrame(()=>go(index,false));
+ index=0;renderRail();show();requestAnimationFrame(()=>go(index,false));
 }
 function show(){
  const a=records[index];const group=a?records.filter(c=>monthKey(c)===monthKey(a)):[];progress.textContent=a?(group.indexOf(a)+1)+' de '+group.length+' del mes':'';
@@ -73,7 +84,6 @@ function populate(selected){
  if(tabs.some(t=>t.name===selected))person.value=selected;
  selectTab();
 }
-function move(delta){if(records.length>1)settle(delta)}
 async function readExcel(buffer){
  const u=new Uint8Array(buffer),view=new DataView(buffer),n16=i=>view.getUint16(i,true),n32=i=>view.getUint32(i,true),decoder=new TextDecoder(),entries={};
  let end=u.length-22;while(end>=0&&n32(end)!==0x06054b50)end--;if(end<0)throw Error('Formato de archivo');
@@ -148,7 +158,7 @@ function slugify(name){
 function send(){
  const selected=tabs[person.selectedIndex];if(!selected||!selected.cards||!selected.cards.length)return;
  const match=names.find(n=>n.startsWith(selected.name.trim()))||selected.name.trim();
- const deck=selected.cards.filter(c=>c.speaker===match);
+ const deck=selected.cards.filter(c=>c.speaker===match&&esPosteriorAHoy(c));
  if(!deck.length)return;
  const url='https://mis-negocios.github.io/salidas-nueva/carrusel/?orador='+slugify(match);
  if(window.Android){Android.shareLink(url);return}
@@ -157,7 +167,7 @@ function send(){
 function sendChoice(){
  const selected=tabs[person.selectedIndex];if(!selected||!selected.cards||!selected.cards.length)return;
  const match=names.find(n=>n.startsWith(selected.name.trim()))||selected.name.trim();
- const deck=selected.cards.filter(c=>c.speaker===match);
+ const deck=selected.cards.filter(c=>c.speaker===match&&esPosteriorAHoy(c));
  if(!deck.length)return;
  const card=records[index]||deck[0];
  if(window.Android){Android.shareCardChoice(JSON.stringify(card),JSON.stringify(deck));return}
@@ -609,7 +619,7 @@ function enviarConfirmacion(){
 // se puede descartar y ya no vuelve a aparecer. El mensaje es
 // genérico, sin nombre de destinatario: Raymundo elige el contacto
 // en el compartir, como con la confirmación.
-const SNAP_KEY='salidas_snapshot_v1';
+const SNAP_KEY='salidas_snapshot_futuras_v1';
 const DESC_KEY='salidas_descartadas_v1';
 let eliminadas=[];
 function almacenGet(k){try{if(window.Android&&Android.leerDato)return Android.leerDato(k)||'';return localStorage.getItem(k)||''}catch(e){return ''}}
@@ -618,9 +628,9 @@ function claveTarjeta(c){return [c.speaker,c.year,c.month,c.day,c.place||'',c.nu
 function resumenTarjeta(c){return {speaker:c.speaker,day:c.day,month:c.month,year:c.year,hour:c.hour||'',place:c.place||'',number:c.number||'',title:c.title||''}}
 function leerJSON(k){try{const v=JSON.parse(almacenGet(k)||'[]');return Array.isArray(v)?v:[]}catch(e){return []}}
 function detectarEliminadas(next){
- const nuevas=next.flatMap(t=>t.cards).map(resumenTarjeta);
+ const nuevas=next.flatMap(t=>t.cards).filter(c=>esPosteriorAHoy(c)).map(resumenTarjeta);
  const vistas=new Set(nuevas.map(claveTarjeta));
- const previas=leerJSON(SNAP_KEY);
+ const previas=leerJSON(SNAP_KEY).filter(c=>esPosteriorAHoy(c));
  const descartadas=new Set(leerJSON(DESC_KEY));
  eliminadas=previas.filter(c=>!vistas.has(claveTarjeta(c))&&!descartadas.has(claveTarjeta(c)));
  almacenSet(SNAP_KEY,JSON.stringify(nuevas));
