@@ -53,20 +53,22 @@ function cardContent(a,photos){
 }
 
 const rail=document.getElementById('rail');
-const wrap=i=>(i%records.length+records.length)%records.length;
+/* Carrusel con tope: se detiene en la primera y en la última fecha
+   programada; no da la vuelta. */
+const clampIndex=i=>Math.max(0,Math.min(records.length-1,i));
 function renderRail(){
  stopMotion();position=0;
  rail.replaceChildren();
  if(!records.length){rail.textContent='Sin salidas próximas';share.disabled=true;return}
- for(const delta of (records.length>1?[-1,1,0]:[0])){
+ for(const delta of [-1,1,0].filter(d=>index+d>=0&&index+d<records.length)){
  const page=document.createElement('article');page.className='still pos'+(delta+1);
- page.dataset.slot=delta;page.innerHTML=cardContent(records[wrap(index+delta)],portraits);
+ page.dataset.slot=delta;page.innerHTML=cardContent(records[index+delta],portraits);
  if(delta){page.setAttribute('aria-hidden','true');page.querySelectorAll('a').forEach(a=>a.tabIndex=-1);page.querySelectorAll('.confbtn').forEach(b=>b.disabled=true)}
  rail.append(page);
  }
  share.disabled=false;paint(0);
 }
-function go(i){if(!records.length)return;index=wrap(i);renderRail();show()}
+function go(i){if(!records.length)return;index=clampIndex(i);renderRail();show()}
 monthsel.onchange=()=>go(records.findIndex(c=>monthKey(c)===monthsel.value));
 function selectTab(){
  const tab=tabs[person.selectedIndex];records=(tab?.cards||[]).filter(c=>esPosteriorAHoy(c));
@@ -190,6 +192,7 @@ function paint(value){
  }
 }
 function settle(step){
+ if(index+step<0||index+step>=records.length)step=0;
  stopMotion();
  const initial=position, target=-step;
  const time=performance.now();
@@ -211,7 +214,12 @@ rail.onpointermove=e=>{
  const dx=e.clientX-start.x,dy=e.clientY-start.y;
  if(dy>45&&dy>Math.abs(dx)*1.12){signal(window.Android?'Suelte para actualizar desde Excel':'Copia recibida por WhatsApp');return}
  if(records.length<2||document.documentElement.classList.contains('ampliada'))return;
- if(Math.abs(dx)>Math.abs(dy))paint(Math.max(-1,Math.min(1,start.base+dx/(rail.clientWidth*.7))));
+ if(Math.abs(dx)>Math.abs(dy)){
+  let v=Math.max(-1,Math.min(1,start.base+dx/(rail.clientWidth*.7)));
+  if(index===0&&v>0)v=Math.min(v,.25);
+  if(index===records.length-1&&v<0)v=Math.max(v,-.25);
+  paint(v);
+ }
 };
 rail.onpointercancel=()=>{start=null;settle(0)};
 rail.onpointerup=e=>{
