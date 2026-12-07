@@ -55,7 +55,6 @@ html.ampliada .details h2{font-size:clamp(24px,7vw,38px)}
 <header><div id="avatar"></div><div><h1 id="titulo-orador">Salidas</h1><label id="etiqueta-person" for="person">Discursantes</label><select id="person" aria-label="Orador"></select></div></header>
 <nav><select id="monthsel" aria-label="Ir al mes"></select><span id="progress"></span></nav>
 <section id="deck"><div class="rail" id="rail"></div></section>
-<nav><button id="prev">← Anterior</button><button id="next">Siguiente →</button></nav>
 <footer><button id="share">Copiar liga del carrusel ↑</button><button id="update">Actualizar ↓</button></footer>
 <p id="status" role="status"></p>
 </main>
@@ -119,7 +118,7 @@ function selectTab(){
 }
 function show(){
  const a=records[index];const group=a?records.filter(c=>monthKey(c)===monthKey(a)):[];progress.textContent=a?(group.indexOf(a)+1)+' de '+group.length+' del mes':'';
- prev.disabled=next.disabled=records.length<2;if(a)monthsel.value=monthKey(a);
+ if(a)monthsel.value=monthKey(a);
 }
 function populate(selected){
  person.replaceChildren(...tabs.map(t=>new Option(t.cards[0]?.speaker||({'Edgar':'Edgar López'}[t.name.trim()]||t.name.trim()),t.name)));
@@ -240,7 +239,7 @@ rail.onpointerup=e=>{
  if(records.length>1&&Math.max(Math.abs(dx),Math.abs(dy))<12&&slot){settle(slot);return}
  settle(0);
 };
-person.onchange=selectTab;prev.onclick=()=>move(-1);next.onclick=()=>move(1);update.onclick=refresh;share.onclick=send;
+person.onchange=selectTab;update.onclick=refresh;share.onclick=send;
 cargarDatos();
 
 // --- Carrusel web: datos, vista por orador y lista ---
