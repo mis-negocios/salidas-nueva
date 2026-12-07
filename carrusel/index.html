@@ -406,7 +406,8 @@ function enlaceReagendar(card){
     +'&horario='+encodeURIComponent(horario)
     +'&ubicacion='+encodeURIComponent(ubicacion)
     +'&discurso='+encodeURIComponent(card.number||'')
-    +'&mes='+encodeURIComponent(mes);
+    +'&mes='+encodeURIComponent(mes)
+    +'&rechazada='+card.year+'-'+String(card.month).padStart(2,'0')+'-'+String(card.day).padStart(2,'0');
 }
 function horaCorta(card){
   return String(card.hour||'').replace(/^(lunes|martes|miércoles|miercoles|jueves|viernes|sábado|sabado|domingo),?\s*/i,'').trim();

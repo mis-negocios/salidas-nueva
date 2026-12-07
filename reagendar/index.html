@@ -493,9 +493,19 @@
       var MODO_SOLO = SLUG_A_ID[normalizarSlug(
         PARAMS_LIGA.get("solo") || PARAMS_LIGA.get("orador"))] || null;
       var PARAM_MES = null;
+      // Fecha que el orador ya rechazó (rechazada=YYYY-MM-DD): queda
+      // tachada y no elegible en su calendario, sin contar como salida
+      // del mes. Solo aplica en modo un-solo-orador.
+      var FECHA_RECHAZADA = null; // clave AAAAMMDD
       if (MODO_SOLO) {
         var mMes = String(PARAMS_LIGA.get("mes") || "").match(/^(20\d{2})-(0[1-9]|1[0-2])$/);
         if (mMes) PARAM_MES = { a: Number(mMes[1]), m: Number(mMes[2]) - 1 };
+        var mRech = String(PARAMS_LIGA.get("rechazada") || "").match(/^(20\d{2})-(0[1-9]|1[0-2])-([0-2]\d|3[01])$/);
+        if (mRech) {
+          var fRech = new Date(Number(mRech[1]), Number(mRech[2]) - 1, Number(mRech[3]));
+          if (fRech.getFullYear() === Number(mRech[1]) && fRech.getMonth() === Number(mRech[2]) - 1 && fRech.getDate() === Number(mRech[3]))
+            FECHA_RECHAZADA = Number(mRech[1]) * 10000 + Number(mRech[2]) * 100 + Number(mRech[3]);
+        }
       }
 
       var seleccion = {}; // id de orador -> índice de su discurso elegido
@@ -982,13 +992,14 @@
             var clave = claveFecha(calAnio, calMes, dia);
             var mesClave = calAnio * 100 + (calMes + 1);
             var exacta = !!(fechasOcupadas[calOrador] && fechasOcupadas[calOrador][clave]);
+            var rechazada = FECHA_RECHAZADA !== null && calOrador === MODO_SOLO && clave === FECHA_RECHAZADA;
             var elegido = !!fechasSel[calOrador][clave];
             // Capacidad de dos salidas por mes: con dos ya asignadas se
             // tacha todo el mes; entre asignadas y elegidas tampoco se
             // puede pasar de dos (la elegida se puede desmarcar).
             var mesLleno = ocupadasEnMes(calOrador, mesClave) >= 2;
             var sinCupo = !elegido && ocupadasEnMes(calOrador, mesClave) + elegidasEnMes(calOrador, mesClave) >= 2;
-            var ocupada = esFds && (exacta || mesLleno || sinCupo);
+            var ocupada = esFds && (exacta || rechazada || mesLleno || sinCupo);
             var tocable = esFds && !ocupada && fecha >= hoy;
             if (elegido && esFds && fecha >= hoy) tocable = true; // desmarcar siempre se puede
             var b = document.createElement("button");
@@ -997,7 +1008,7 @@
             b.textContent = dia;
             b.setAttribute("aria-pressed", elegido ? "true" : "false");
             b.setAttribute("aria-label", fechaLargaTxt(calAnio, calMes, dia) +
-              (exacta ? " (ya asignada, no disponible)" : mesLleno ? " (ese mes ya tiene dos salidas, no disponible)" : sinCupo && !elegido ? " (ese mes ya llegó a dos salidas, no disponible)" : ""));
+              (rechazada ? " (fecha rechazada por el orador, no disponible)" : exacta ? " (ya asignada, no disponible)" : mesLleno ? " (ese mes ya tiene dos salidas, no disponible)" : sinCupo && !elegido ? " (ese mes ya llegó a dos salidas, no disponible)" : ""));
             b.dataset.clave = clave;
             if (!tocable) b.disabled = true;
             calGrid.appendChild(b);
@@ -1034,6 +1045,7 @@
         if (fechasSel[calOrador][clave]) {
           delete fechasSel[calOrador][clave]; // desmarcar siempre se puede
         } else {
+          if (FECHA_RECHAZADA !== null && calOrador === MODO_SOLO && clave === FECHA_RECHAZADA) return;
           if (fechasOcupadas[calOrador] && fechasOcupadas[calOrador][clave]) return;
           var mesClave = a * 100 + (m + 1);
           if (ocupadasEnMes(calOrador, mesClave) + elegidasEnMes(calOrador, mesClave) >= 2) return;
