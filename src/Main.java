@@ -1,7 +1,7 @@
 package mx.salidas.carrusel.nueva;
 import android.app.*;import android.os.*;import android.webkit.*;import android.content.*;import android.net.Uri;import android.util.Base64;import java.io.*;import org.json.JSONObject;import org.json.JSONArray;import android.graphics.*;import android.graphics.pdf.PdfDocument;
 public class Main extends Activity {
- WebView web; final String authority="mx.salidas.carrusel.nueva.cartas";
+ WebView web; long lastFetch=0; boolean firstResume=true; final String authority="mx.salidas.carrusel.nueva.cartas";
  static final String SHEET_XLSX_URL="https://docs.google.com/spreadsheets/d/1rqSbxJXl6Fbuw9mo6aFr_pJLFzw48cJdBvVoCJrHH-I/export?format=xlsx";
  static final String BOSQUEJOS_XLSX_URL="https://docs.google.com/spreadsheets/d/1sf-QvVLlYwC2Fk7QMmIlLuFN-f2sSVnZyGmnfQ2c1AM/export?format=xlsx";
  static final String CEREBRO_URL="https://script.google.com/macros/s/AKfycbwdhRKZtcQePzd3_4ONzhNjHFF7Wq_MpmN4AH95ux3ke3V3H-al_vCA66dxZo4EUU__1A/exec";
@@ -19,7 +19,7 @@ public class Main extends Activity {
   java.net.URL u=new java.net.URL(url);
   java.net.HttpURLConnection c=(java.net.HttpURLConnection)u.openConnection();
   c.setConnectTimeout(10000);c.setReadTimeout(20000);c.setInstanceFollowRedirects(true);
-  c.setRequestProperty("User-Agent","Mozilla/5.0 (Linux; Android 13; TECNO LJ8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36");
+  c.setUseCaches(false);c.setRequestProperty("Cache-Control","no-cache");c.setRequestProperty("User-Agent","Mozilla/5.0 (Linux; Android 13; TECNO LJ8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36");
   int code=c.getResponseCode();
   if(code>=200&&code<300){ByteArrayOutputStream out=new ByteArrayOutputStream();byte[] buf=new byte[8192];int n;
    try(InputStream in=c.getInputStream()){while((n=in.read(buf))!=-1){out.write(buf,0,n);if(out.size()>20*1024*1024)throw new IOException("large");}}
@@ -31,7 +31,7 @@ public class Main extends Activity {
   java.net.URL u=new java.net.URL(url);
   java.net.HttpURLConnection c=(java.net.HttpURLConnection)u.openConnection();
   c.setConnectTimeout(10000);c.setReadTimeout(20000);c.setInstanceFollowRedirects(true);
-  c.setRequestProperty("User-Agent","Mozilla/5.0 (Linux; Android 13; TECNO LJ8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36");
+  c.setUseCaches(false);c.setRequestProperty("Cache-Control","no-cache");c.setRequestProperty("User-Agent","Mozilla/5.0 (Linux; Android 13; TECNO LJ8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36");
   int code=c.getResponseCode();
   if(code>=200&&code<300){ByteArrayOutputStream out=new ByteArrayOutputStream();byte[] buf=new byte[8192];int n;
    try(InputStream in=c.getInputStream()){while((n=in.read(buf))!=-1){out.write(buf,0,n);if(out.size()>1024*1024)throw new IOException("large");}}
@@ -39,10 +39,10 @@ public class Main extends Activity {
   c.disconnect();
  }catch(Exception e){}
   return null;}
- void fetchSheetOrBook(){new Thread(()->{
-  String b64=downloadXlsx(SHEET_XLSX_URL);
+ void fetchSheetOrBook(){lastFetch=System.currentTimeMillis();new Thread(()->{
+  String b64=downloadXlsx(SHEET_XLSX_URL+"&t="+System.currentTimeMillis());
   if(b64!=null){runOnUiThread(()->web.evaluateJavascript("fromAndroid("+JSONObject.quote(b64)+")",null));
-   String b2=downloadXlsx(BOSQUEJOS_XLSX_URL);
+   String b2=downloadXlsx(BOSQUEJOS_XLSX_URL+"&t="+System.currentTimeMillis());
    if(b2!=null)runOnUiThread(()->web.evaluateJavascript("fromBosquejos("+JSONObject.quote(b2)+")",null));
    return;}
   String uri=getPreferences(0).getString("book","");
@@ -162,5 +162,6 @@ public class Main extends Activity {
  @JavascriptInterface public void cerebroEnviar(String tag,String url){new Thread(()->{String r=fetchUrl(url);runOnUiThread(()->web.evaluateJavascript("respuestaCerebro("+JSONObject.quote(tag)+","+JSONObject.quote(r==null?"":r)+")",null));}).start();}
 
  }
+ public void onResume(){super.onResume();if(firstResume){firstResume=false;return;}if(web!=null&&System.currentTimeMillis()-lastFetch>20000){status("Actualizando todas las tarjetas…");fetchSheetOrBook();}}
  public void onBackPressed(){web.evaluateJavascript("document.documentElement.classList.contains('ampliada')",r->{if("true".equals(r))web.evaluateJavascript("document.documentElement.classList.remove('ampliada')",null);else finish();});}
 }
