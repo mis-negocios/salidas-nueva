@@ -145,14 +145,53 @@ function mapFor(location,place){
  const direct=location.match(/https:\/\/(?:maps\.app\.goo\.gl\/|(?:www\.)?google\.com(?:\.mx)?\/maps\/|maps\.google\.com\/|goo\.gl\/maps\/)[^\s<>"]+/i);
  if(direct)return {url:direct[0],exact:true};
  const coords=location.match(/(?:^|\s)(-?\d{1,2}\.\d{4,})\s*[, ]\s*(-?\d{1,3}\.\d{4,})(?:\s|$)/);
- const query=coords?coords[1]+','+coords[2]:'Salón del Reino '+place.replace(/^(?:cong\.?|c\.)\s*/i,'')+' Estado de México';
- return {url:'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(query),exact:Boolean(coords)};
+ const query=coords?coords[1]+','+coords[2]:(location?'Salón del Reino, '+location:'Salón del Reino '+place.replace(/^(?:cong\.?|c\.)\s*/i,'')+' Estado de México');
+ return {url:'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(query),exact:Boolean(coords||location)};
 }
 
-function load(sheets){const selected=person.value;const next=sheets.map(s=>({name:s.name,cards:collect([s]),url:''}));if(!next.some(t=>names.some(n=>n.startsWith(t.name.trim()))))throw Error('Excel incorrecto');const serialize=list=>JSON.stringify(list.map(t=>[t.name,t.cards.map(c=>[c.speaker,c.year,c.month,c.day,c.hour,c.title,c.number,c.place,c.map.url,c.confirmed])]));const changed=serialize(tabs)!==serialize(next);tabs.splice(0,tabs.length,...next);populate(selected);detectarEliminadas(next);verificarBorradoPendiente(next);notice.textContent=(changed?'Cambios cargados':'Sin cambios en las tarjetas')+' · Excel leído a las '+new Date().toLocaleTimeString('es-MX');}
-async function fromAndroid(data){try{load(await readExcel(Uint8Array.from(atob(data),c=>c.charCodeAt(0)).buffer))}catch(e){notice.textContent='No se pudo leer salidas.xlsx.'}}
+/* ===== Tabla limpia (3.17) =====
+   Una fila por salida: fecha, orador, congregacion, bosquejo, titulo,
+   cancion, hora, ubicacion, confirmado. La fecha puede venir en texto
+   (2027-02-20) o como serie de Excel (46432). */
+function fechaTabla(v){
+ const t=String(v??'').trim();
+ let m=t.match(/^(20\d{2})-(\d{1,2})-(\d{1,2})/);
+ if(m)return{year:+m[1],month:+m[2],day:+m[3]};
+ m=t.match(/^(\d{1,2})[/-](\d{1,2})[/-](20\d{2})$/);
+ if(m)return{year:+m[3],month:+m[2],day:+m[1]};
+ const n=Number(t);
+ if(n>30000&&n<80000){const d=new Date(Date.UTC(1899,11,30)+Math.round(n)*86400000);return{year:d.getUTCFullYear(),month:d.getUTCMonth()+1,day:d.getUTCDate()}}
+ return null;
+}
+function esTablaLimpia(sheets){
+ const sh=sheets.find(x=>x.name.trim().toLowerCase()==='salidas');
+ if(!sh||!sh.rows.length)return null;
+ const head=(sh.rows[0]||[]).map(v=>String(v??'').trim().toLowerCase());
+ return (head.includes('fecha')&&head.includes('orador'))?{sh,head}:null;
+}
+function tabsTablaLimpia(sheets){
+ const found=esTablaLimpia(sheets);if(!found)return null;
+ const {sh,head}=found,idx=n=>head.indexOf(n);
+ const result=names.map(n=>({name:n.split(' ')[0],cards:[],url:''}));
+ for(const row of sh.rows.slice(1)){
+  const get=n=>{const i=idx(n);return i<0?'':String(row[i]??'').trim()};
+  const f=fechaTabla(get('fecha')),orador=get('orador');
+  if(!f||!orador)continue;
+  const speaker=names.find(n=>n.toLowerCase()===orador.toLowerCase())||names.find(n=>n.startsWith(orador.split(' ')[0]))||orador;
+  const num=get('bosquejo').replace(/\.0$/,'');
+  let title=get('titulo');if(!title&&num)title=tituloDe(num);
+  const card={map:mapFor(get('ubicacion'),get('congregacion')),speaker,day:f.day,month:f.month,year:f.year,hour:get('hora'),place:get('congregacion'),number:num,title,confirmed:/^s[ií]/i.test(get('confirmado'))};
+  let tab=result.find(t=>t.name===speaker.split(' ')[0]);
+  if(!tab){tab={name:speaker.split(' ')[0],cards:[],url:''};result.push(tab)}
+  tab.cards.push(card);
+ }
+ for(const t of result)t.cards.sort((a,b)=>a.year-b.year||a.month-b.month||a.day-b.day);
+ return result;
+}
+function load(sheets){const selected=person.value;const tabla=tabsTablaLimpia(sheets);const next=tabla||sheets.map(s=>({name:s.name,cards:collect([s]),url:''}));if(!tabla&&!next.some(t=>names.some(n=>n.startsWith(t.name.trim()))))throw Error('Excel incorrecto');const serialize=list=>JSON.stringify(list.map(t=>[t.name,t.cards.map(c=>[c.speaker,c.year,c.month,c.day,c.hour,c.title,c.number,c.place,c.map.url,c.confirmed])]));const changed=serialize(tabs)!==serialize(next);tabs.splice(0,tabs.length,...next);populate(selected);detectarEliminadas(next);verificarBorradoPendiente(next);notice.textContent=(changed?'Cambios cargados':'Sin cambios en las tarjetas')+' · '+(tabla?'Tabla de Salidas leída':'Excel leído')+' a las '+new Date().toLocaleTimeString('es-MX');}
+async function fromAndroid(data){try{load(await readExcel(Uint8Array.from(atob(data),c=>c.charCodeAt(0)).buffer))}catch(e){notice.textContent='No se pudo leer la tabla de Salidas.'}}
 async function fromBosquejos(data){try{aplicarBosquejos(await readExcel(Uint8Array.from(atob(data),c=>c.charCodeAt(0)).buffer))}catch(e){}}
-function refresh(){if(window.Android){notice.textContent='Descargando la hoja Salidas…';Android.refresh()}else signal('Este mazo contiene las fechas del envío. Pida al remitente la versión actualizada.')}
+function refresh(){if(window.Android){notice.textContent='Descargando la tabla de Salidas…';Android.refresh()}else signal('Este mazo contiene las fechas del envío. Pida al remitente la versión actualizada.')}
 function slugify(name){
  const rep={'á':'a','é':'e','í':'i','ó':'o','ú':'u','ñ':'n','ü':'u'};
  return name.toLowerCase().split('').map(ch=>rep[ch]||ch).join('').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
@@ -212,7 +251,7 @@ rail.onpointerdown=e=>{
 rail.onpointermove=e=>{
  if(!start)return;
  const dx=e.clientX-start.x,dy=e.clientY-start.y;
- if(dy>45&&dy>Math.abs(dx)*1.12){signal(window.Android?'Suelte para actualizar desde Excel':'Copia recibida por WhatsApp');return}
+ if(dy>45&&dy>Math.abs(dx)*1.12){signal(window.Android?'Suelte para actualizar las tarjetas':'Copia recibida por WhatsApp');return}
  if(records.length<2||document.documentElement.classList.contains('ampliada'))return;
  if(Math.abs(dx)>Math.abs(dy)){
   let v=Math.max(-1,Math.min(1,start.base+dx/(rail.clientWidth*.7)));
@@ -465,7 +504,7 @@ function plRevisar(){
    else nota='No encontré esa salida en las tarjetas. Revisa el nombre y la fecha.';
    html+='<div class="plFila plCancela"><b>Borrar salida</b><br>'+plEsc(nota)+'<br>';
    if(f.borrar){
-    if(plVersionOK())html+='<button onclick="plBorrar('+i+')">Revisar borrado</button>';
+    if(plVersionOK())html+='<span class="plNota">Esa salida se borra a mano en la tabla de Salidas; avísale a Edy para quitarla.</span>';
     else html+='<span class="plNota">Para borrarla sola falta actualizar el Cerebro a la 1.7. Por ahora: en la hoja Salidas, pestaña '+plEsc(f.orador||'del orador')+', borra la tarjeta del '+plEsc(fechaTxt)+'.</span>';
    }
    html+='</div>';
@@ -511,10 +550,8 @@ function plGuardar(){
  document.getElementById('listaAviso').textContent='Guardando '+paraEnviar.length+' salida(s)…';
  paraEnviar.forEach(i=>{
   const f=plFilas[i];
-  const lineas=['Orador: '+f.orador,'Discurso: N.º '+f.disc,'Fecha: '+f.fecha.getDate()+' de '+PL_MESES_N[f.fecha.getMonth()+1]+' de '+f.fecha.getFullYear(),'Hora: '+f.horaTxt,'Congregación: '+f.congTxt];
-  if(f.ubicTxt)lineas.push('Ubicación: '+f.ubicTxt);
-  const texto=lineas.join('\n');
-  const url=CEREBRO_URL+'?text='+encodeURIComponent(texto)+'&destination='+encodeURIComponent('salidas')+'&source='+encodeURIComponent('app');
+  const fechaISO=f.fecha.getFullYear()+'-'+String(f.fecha.getMonth()+1).padStart(2,'0')+'-'+String(f.fecha.getDate()).padStart(2,'0');
+  const url=CEREBRO_URL+'?action=salidaNueva&fecha='+encodeURIComponent(fechaISO)+'&orador='+encodeURIComponent(f.orador)+'&congregacion='+encodeURIComponent(f.congTxt)+'&bosquejo='+encodeURIComponent(f.disc)+'&titulo='+encodeURIComponent(tituloDe(String(f.disc))||'')+'&hora='+encodeURIComponent(f.horaTxt)+'&ubicacion='+encodeURIComponent(f.ubicTxt||'');
   Android.cerebroEnviar('g'+i,url);
  });
 }
@@ -627,8 +664,8 @@ function enviarConfirmacion(){
 // se puede descartar y ya no vuelve a aparecer. El mensaje es
 // genérico, sin nombre de destinatario: Raymundo elige el contacto
 // en el compartir, como con la confirmación.
-const SNAP_KEY='salidas_snapshot_futuras_v1';
-const DESC_KEY='salidas_descartadas_v1';
+const SNAP_KEY='salidas_snapshot_futuras_v2_tabla';
+const DESC_KEY='salidas_descartadas_v2_tabla';
 let eliminadas=[];
 function almacenGet(k){try{if(window.Android&&Android.leerDato)return Android.leerDato(k)||'';return localStorage.getItem(k)||''}catch(e){return ''}}
 function almacenSet(k,v){try{if(window.Android&&Android.guardarDato){Android.guardarDato(k,v);return}localStorage.setItem(k,v)}catch(e){}}
