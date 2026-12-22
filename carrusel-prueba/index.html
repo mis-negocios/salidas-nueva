@@ -258,6 +258,7 @@ function tarjetasDesdeFilas(filas,hoy){
   const ref=respaldo[r.orador+'|'+r.cong+'|'+r.titulo]||{};
   const fecha=String(r.fecha||ref.fecha||'').trim();
   if(!/^\d{4}-\d{2}-\d{2}$/.test(fecha)||fecha<=hoy)continue;
+  if(typeof canceladasReagendar!=='undefined'&&canceladasReagendar.has(fecha+'|'+r.orador))continue;
   const vk=fecha+'|'+r.orador+'|'+r.cong;
   if(vistos[vk])continue;vistos[vk]=1;
   const p=fecha.split('-');
@@ -339,12 +340,39 @@ function mostrarLista(data){
   }
 }
 
+
+/* --- Reagendar (prueba local, 22 dic 2026) ---
+   «Esta fecha no puedo» pide confirmación, BORRA la fecha de la tabla
+   limpia vía Cerebro action=salidaCancelar y solo si se borró abre
+   WhatsApp a Raymundo con su aviso + texto listo para reenviar al
+   encargado, con liga que abre el formulario solo para ese orador.
+   Si el borrado falla no se abre WhatsApp y se muestra el error.
+   Sin teléfonos en el código: WhatsApp va vía Cerebro orador=edgar. */
+const FORMULARIO_REAGENDAR_URL='https://mis-negocios.github.io/arreglos_de_discursos/formulario-prueba.html?v=12';
+const canceladasReagendar=new Set();
+function idOradorReagendar(nombre){return String(nombre||'').trim().split(/\s+/)[0].toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')}
+function ligaReagendar(orador,fechaISO,cong,disc,hora){
+ return FORMULARIO_REAGENDAR_URL+'&reagendar='+encodeURIComponent(idOradorReagendar(orador))
+  +'&disc='+encodeURIComponent(disc||'')+'&cong='+encodeURIComponent(cong||'')
+  +'&fechaVieja='+encodeURIComponent(fechaISO||'')
+  +(hora?'&hora='+encodeURIComponent(hora):'');}
+function textoReagendar(orador,fechaTxt,fechaISO,cong,disc,hora){
+ let nombre=String(orador||'').trim().split(/\s+/)[0];
+ return 'Hola Raymundo, soy '+orador+'. Esta fecha no puedo: '+fechaTxt+', '+cong
+  +' (discurso '+disc+'). Ya se borró de la tabla, favor de reagendarla, por favor.'
+  +'\n\n— Para reenviar al encargado —\n'
+  +'Hola hermano, soy Raymundo. '+orador+' no puede el '+fechaTxt+' en '+cong
+  +' (discurso '+disc+'). ¿Me ayudas a reagendarlo? Abre esta liga y elige otra fecha solo para '+nombre+':\n'
+  +ligaReagendar(orador,fechaISO,cong,disc,hora);}
+
 // --- Respuesta del orador: confirmar + canción, o reagendar ---
 // «Sí puedo asistir» (o «Guardar canción» si ya confirmó) guarda la
 // canción y la confirmación en la tabla limpia vía Cerebro
 // action=salidaConfirmar. «Esta fecha no puedo, favor de reagendar»
-// abre WhatsApp a Raymundo con el mensaje ya preparado (vía Cerebro
-// action=whatsapp&orador=edgar); la salida NO se borra.
+// pide confirmación, BORRA la fecha de la tabla limpia vía Cerebro
+// action=salidaCancelar y solo si se borró abre WhatsApp a Raymundo
+// con su aviso + texto para reenviar al encargado (liga solo para
+// ese orador). Si el borrado falla, no abre WhatsApp y avisa.
 function fechaLarga(card){
   const dias=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
   return dias[new Date(card.year,card.month-1,card.day).getDay()]+' '
@@ -356,10 +384,35 @@ async function responder(btn,card){
   const msg=bar.querySelector('.resp-msg');
   const botones=bar.querySelectorAll('.resp button');
   if(btn.dataset.accion==='reagendar'){
-    const texto='Hola Raymundo, soy '+card.speaker+'. Esta fecha no puedo: '
-      +fechaLarga(card)+', '+card.place+' (discurso '+card.number+'). Favor de reagendarla, por favor.';
-    window.open(CEREBRO_URL+'?action=whatsapp&orador=edgar&text='+encodeURIComponent(texto),'_blank');
-    if(msg){msg.className='resp-msg';msg.textContent='Se abrió WhatsApp con el mensaje ya preparado para Raymundo; solo toca enviar. Tu salida no se borra hasta que él la reagende.';}
+    if(!confirm('¿Seguro? Se borrará esta fecha ('+fechaLarga(card)+', '+card.place+') de la tabla y se avisará a Raymundo para reagendarla.'))return;
+    const ventana=window.open('','_blank');
+    botones.forEach(b=>b.disabled=true);
+    if(msg){msg.className='resp-msg';msg.textContent='Borrando esta fecha de la tabla…';}
+    try{
+      const q='?action=salidaCancelar&fecha='+encodeURIComponent(card.fecha)
+        +'&orador='+encodeURIComponent(card.speaker)
+        +'&congregacion='+encodeURIComponent(card.place)
+        +'&bosquejo='+encodeURIComponent(card.number);
+      const res=await fetch(CEREBRO_URL+q,{cache:'no-store'});
+      const o=await res.json();
+      if(o&&o.ok){
+        canceladasReagendar.add(card.fecha+'|'+card.speaker);
+        const texto=textoReagendar(card.speaker,fechaLarga(card),card.fecha,card.place,card.number,card.hour);
+        const url=CEREBRO_URL+'?action=whatsapp&orador=edgar&text='+encodeURIComponent(texto);
+        if(ventana)ventana.location=url;else window.open(url,'_blank');
+        const i=records.indexOf(card);if(i>=0)records.splice(i,1);
+        if(index>=records.length)index=Math.max(0,records.length-1);
+        renderRail();show();
+        if(msg){msg.className='resp-msg';msg.textContent='Fecha borrada. Se abrió WhatsApp con el mensaje para Raymundo; solo toca enviar.';}
+      }else{
+        if(ventana)ventana.close();
+        if(msg){msg.className='resp-msg error';msg.textContent='No se pudo borrar la fecha; no se avisó a Raymundo. Inténtelo de nuevo.';}
+      }
+    }catch(e){
+      if(ventana)ventana.close();
+      if(msg){msg.className='resp-msg error';msg.textContent='No se pudo borrar la fecha; no se avisó a Raymundo. Inténtelo de nuevo.';}
+    }
+    botones.forEach(b=>b.disabled=false);
     return;
   }
   const can=document.getElementById('respCancion').value.trim();
