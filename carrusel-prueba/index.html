@@ -344,8 +344,9 @@ function mostrarLista(data){
 /* --- Reagendar (prueba local, 22 dic 2026) ---
    «Esta fecha no puedo» pide confirmación, BORRA la fecha de la tabla
    limpia vía Cerebro action=salidaCancelar y solo si se borró abre
-   WhatsApp a Raymundo con su aviso + texto listo para reenviar al
-   encargado, con liga que abre el formulario solo para ese orador.
+   WhatsApp a Raymundo solo con su aviso corto + liga del Cerebro
+   (action=whatsapp&orador=edgar&text=…) para que Raymundo se envíe
+   APARTE el mensaje del encargado y se lo reenvíe tal cual.
    Si el borrado falla no se abre WhatsApp y se muestra el error.
    Sin teléfonos en el código: WhatsApp va vía Cerebro orador=edgar. */
 const FORMULARIO_REAGENDAR_URL='https://mis-negocios.github.io/arreglos_de_discursos/formulario-prueba.html?v=12';
@@ -358,12 +359,13 @@ function ligaReagendar(orador,fechaISO,cong,disc,hora){
   +(hora?'&hora='+encodeURIComponent(hora):'');}
 function textoReagendar(orador,fechaTxt,fechaISO,cong,disc,hora){
  let nombre=String(orador||'').trim().split(/\s+/)[0];
+ let paraEncargado='Hola hermano, soy Raymundo. '+orador+' no puede el '+fechaTxt+' en '+cong
+  +' (discurso '+disc+'). ¿Me ayudas a reagendarlo? Abre esta liga y elige otra fecha solo para '+nombre+':\n'
+  +ligaReagendar(orador,fechaISO,cong,disc,hora);
  return 'Hola Raymundo, soy '+orador+'. Esta fecha no puedo: '+fechaTxt+', '+cong
   +' (discurso '+disc+'). Ya se borró de la tabla, favor de reagendarla, por favor.'
-  +'\n\n— Para reenviar al encargado —\n'
-  +'Hola hermano, soy Raymundo. '+orador+' no puede el '+fechaTxt+' en '+cong
-  +' (discurso '+disc+'). ¿Me ayudas a reagendarlo? Abre esta liga y elige otra fecha solo para '+nombre+':\n'
-  +ligaReagendar(orador,fechaISO,cong,disc,hora);}
+  +'\n\nToca esta liga, envíate el mensaje para el encargado y reenvíaselo:\n'
+  +CEREBRO_URL+'?action=whatsapp&orador=edgar&text='+encodeURIComponent(paraEncargado);}
 
 // --- Respuesta del orador: confirmar + canción, o reagendar ---
 // «Sí puedo asistir» (o «Guardar canción» si ya confirmó) guarda la
@@ -371,8 +373,8 @@ function textoReagendar(orador,fechaTxt,fechaISO,cong,disc,hora){
 // action=salidaConfirmar. «Esta fecha no puedo, favor de reagendar»
 // pide confirmación, BORRA la fecha de la tabla limpia vía Cerebro
 // action=salidaCancelar y solo si se borró abre WhatsApp a Raymundo
-// con su aviso + texto para reenviar al encargado (liga solo para
-// ese orador). Si el borrado falla, no abre WhatsApp y avisa.
+// con su aviso corto + liga para que Raymundo se envíe APARTE el
+// mensaje del encargado y se lo reenvíe tal cual. Si el borrado falla, no abre WhatsApp y avisa.
 function fechaLarga(card){
   const dias=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
   return dias[new Date(card.year,card.month-1,card.day).getDay()]+' '
