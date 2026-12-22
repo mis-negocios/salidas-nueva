@@ -344,11 +344,13 @@ function mostrarLista(data){
 /* --- Reagendar (prueba local, 22 dic 2026) ---
    «Esta fecha no puedo» pide confirmación, BORRA la fecha de la tabla
    limpia vía Cerebro action=salidaCancelar y solo si se borró abre
-   WhatsApp a Raymundo solo con su aviso corto + liga del Cerebro
-   (action=whatsapp&orador=edgar&text=…) para que Raymundo se envíe
-   APARTE el mensaje del encargado y se lo reenvíe tal cual.
-   Si el borrado falla no se abre WhatsApp y se muestra el error.
-   Sin teléfonos en el código: WhatsApp va vía Cerebro orador=edgar. */
+   WhatsApp a Raymundo con su aviso corto + liga DIRECTA al WhatsApp
+   del encargado de esa fecha (número que devuelve el Cerebro en
+   cancelada.whatsappEncargado, nunca escrito en el código) con el
+   mensaje de reagendar ya escrito; Raymundo toca la liga y va
+   directo con el encargado. Sin WhatsApp del encargado, respaldo:
+   liga del Cerebro para que Raymundo se envíe el mensaje aparte.
+   Si el borrado falla no se abre WhatsApp y se muestra el error. */
 const FORMULARIO_REAGENDAR_URL='https://mis-negocios.github.io/arreglos_de_discursos/formulario-prueba.html?v=12';
 const canceladasReagendar=new Set();
 function idOradorReagendar(nombre){return String(nombre||'').trim().split(/\s+/)[0].toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')}
@@ -357,14 +359,23 @@ function ligaReagendar(orador,fechaISO,cong,disc,hora){
   +'&disc='+encodeURIComponent(disc||'')+'&cong='+encodeURIComponent(cong||'')
   +'&fechaVieja='+encodeURIComponent(fechaISO||'')
   +(hora?'&hora='+encodeURIComponent(hora):'');}
-function textoReagendar(orador,fechaTxt,fechaISO,cong,disc,hora){
+function numeroWhatsAppEncargado(valor){
+ let d=String(valor||'').replace(/\D/g,'');
+ if(d.length===10)return '52'+d;
+ if(d.length===12&&d.indexOf('52')===0)return d;
+ return '';}
+function textoReagendar(orador,fechaTxt,fechaISO,cong,disc,hora,cancelada){
  let nombre=String(orador||'').trim().split(/\s+/)[0];
  let paraEncargado='Hola hermano, soy Raymundo. '+orador+' no puede el '+fechaTxt+' en '+cong
   +' (discurso '+disc+'). ¿Me ayudas a reagendarlo? Abre esta liga y elige otra fecha solo para '+nombre+':\n'
   +ligaReagendar(orador,fechaISO,cong,disc,hora);
- return 'Hola Raymundo, soy '+orador+'. Esta fecha no puedo: '+fechaTxt+', '+cong
-  +' (discurso '+disc+'). Ya se borró de la tabla, favor de reagendarla, por favor.'
-  +'\n\nToca esta liga, envíate el mensaje para el encargado y reenvíaselo:\n'
+ let aviso='Hola Raymundo, soy '+orador+'. Esta fecha no puedo: '+fechaTxt+', '+cong
+  +' (discurso '+disc+'). Ya se borró de la tabla, favor de reagendarla, por favor.';
+ let encargado=cancelada&&cancelada.encargado?String(cancelada.encargado).trim():'';
+ let numero=numeroWhatsAppEncargado(cancelada&&cancelada.whatsappEncargado);
+ if(numero)return aviso+'\n\nToca esta liga para enviarle a '+(encargado||'el encargado')
+  +' el mensaje de reagendar:\nhttps://wa.me/'+numero+'?text='+encodeURIComponent(paraEncargado);
+ return aviso+'\n\nToca esta liga, envíate el mensaje para el encargado y reenvíaselo:\n'
   +CEREBRO_URL+'?action=whatsapp&orador=edgar&text='+encodeURIComponent(paraEncargado);}
 
 // --- Respuesta del orador: confirmar + canción, o reagendar ---
@@ -373,8 +384,9 @@ function textoReagendar(orador,fechaTxt,fechaISO,cong,disc,hora){
 // action=salidaConfirmar. «Esta fecha no puedo, favor de reagendar»
 // pide confirmación, BORRA la fecha de la tabla limpia vía Cerebro
 // action=salidaCancelar y solo si se borró abre WhatsApp a Raymundo
-// con su aviso corto + liga para que Raymundo se envíe APARTE el
-// mensaje del encargado y se lo reenvíe tal cual. Si el borrado falla, no abre WhatsApp y avisa.
+// con su aviso corto + liga directa al WhatsApp del encargado de
+// esa fecha (número devuelto por el Cerebro) con el mensaje de
+// reagendar ya escrito. Si el borrado falla, no abre WhatsApp y avisa.
 function fechaLarga(card){
   const dias=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
   return dias[new Date(card.year,card.month-1,card.day).getDay()]+' '
@@ -399,7 +411,7 @@ async function responder(btn,card){
       const o=await res.json();
       if(o&&o.ok){
         canceladasReagendar.add(card.fecha+'|'+card.speaker);
-        const texto=textoReagendar(card.speaker,fechaLarga(card),card.fecha,card.place,card.number,card.hour);
+        const texto=textoReagendar(card.speaker,fechaLarga(card),card.fecha,card.place,card.number,card.hour,o.cancelada);
         const url=CEREBRO_URL+'?action=whatsapp&orador=edgar&text='+encodeURIComponent(texto);
         if(ventana)ventana.location=url;else window.open(url,'_blank');
         const i=records.indexOf(card);if(i>=0)records.splice(i,1);
